@@ -1,0 +1,36 @@
+{
+  "name": "Garmin Connect IQ Dev",
+  "build": {
+    "dockerfile": "Dockerfile"
+  },
+  "features": {
+    "ghcr.io/devcontainers/features/node:1": {
+      "version": "lts",
+      "pnpmVersion": "latest"
+    }
+  },
+  "remoteUser": "vscode",
+  "postCreateCommand": "sudo chown -R vscode:vscode /home/vscode/.Garmin && chmod +x scripts/*.sh",
+  "mounts": [
+    // WSLg の X11 / Wayland ソケットをマウントしてWindows側にGUI表示
+    "source=/tmp/.X11-unix,target=/tmp/.X11-unix,type=bind",
+    "source=/mnt/wslg,target=/mnt/wslg,type=bind",
+    // SDK本体とデバイスデータを永続化（コンテナ再ビルドでも消えない＆後半の並列実行で使い回せる）
+    "source=garmin-sdk-data,target=/home/vscode/.Garmin,type=volume"
+  ],
+  "containerEnv": {
+    "DISPLAY": ":0",
+    "WAYLAND_DISPLAY": "wayland-0",
+    "XDG_RUNTIME_DIR": "/mnt/wslg/runtime-dir",
+    "PULSE_SERVER": "/mnt/wslg/PulseServer",
+    "GARMIN_KEY_PATH": "/home/vscode/.Garmin/developer_key.der",
+    "GARMIN_DEVICE": "venu3"
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "garmin.monkey-c"
+      ]
+    }
+  }
+}
