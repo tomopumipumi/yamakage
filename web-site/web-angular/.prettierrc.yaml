@@ -1,0 +1,34 @@
+printWidth: 100
+
+tabWidth: 2
+
+useTabs: false
+
+semi: true
+
+singleQuote: true
+
+trailingComma: all
+
+bracketSpacing: true
+
+arrowParens: always
+
+endOfLine: lf
+
+htmlWhitespaceSensitivity: css
+
+singleAttributePerLine: false
+
+overrides:
+  - files: "*.html"
+    options:
+      parser: angular
+  - files: "*.json"
+    options:
+      trailingComma: none
+  - files:
+      - "*.yml"
+      - "*.yaml"
+    options:
+      singleQuote: false

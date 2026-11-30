@@ -1,0 +1,37 @@
+{
+  "name": "Yamakage-Wev-Angular",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+  "features": {
+    "ghcr.io/devcontainers/features/node:2.1.2": {
+      "version": "26",
+      "pnpmVersion": "10"
+    }
+  },
+  "postCreateCommand": "pnpm install",
+  "forwardPorts": [4200, 6006],
+  "portsAttributes": {
+    "4200": {
+      "label": "Angular App"
+    },
+    "6006": {
+      "label": "Storybook"
+    }
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "angular.ng-template",
+        "dbaeumer.vscode-eslint",
+        "esbenp.prettier-vscode",
+        "ichimura-tomoo.sushitheme"
+      ],
+      "settings": {
+        "editor.defaultFormatter": "esbenp.prettier-vscode",
+        "editor.formatOnSave": true,
+        "editor.codeActionsOnSave": {
+          "source.fixAll.eslint": "explicit"
+        }
+      }
+    }
+  }
+}
