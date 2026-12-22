@@ -1,0 +1,35 @@
+[13:01:27.614] [INFO] [36mInitializing Storybook[39m
+[13:01:27.919] [DEBUG] Getting package.json info for /workspaces/yamakage/web-site/web-angular/package.json...
+[13:01:27.920] [INFO] Package manager: pnpm
+[13:01:27.921] [DEBUG] Getting CLI versions from NPM for storybook...
+[13:01:27.921] [DEBUG] Executing command: pnpm info storybook version
+[13:01:28.942] [INFO] Adding Storybook version 10.6.9 to your project
+[13:01:28.943] [DEBUG] Executing command: pnpm config get minimumReleaseAge
+[13:01:29.176] [DEBUG] Using cached package.json for /workspaces/yamakage/web-site/web-angular/package.json...
+[13:01:29.177] [DEBUG] Project type detected: angular
+[13:01:29.177] [DEBUG] Using cached package.json for /workspaces/yamakage/web-site/web-angular/package.json...
+[13:01:29.179] [INFO] Storybook has two Angular builder options: Vite and Webpack 5.
+
+We recommend angular-vite (in preview), which is much faster and more modern.
+The webpack-based @storybook/angular remains available for projects that need it.
+[13:01:32.006] [PROMPT] Which builder would you like to use? {"choice":"vite"}
+[13:01:32.006] [INFO] Framework detected: angular-vite
+[13:01:32.007] [DEBUG] Getting installed version for vitest...
+[13:01:32.012] [DEBUG] Executing command: pnpm list "vitest" --json --depth=99
+[13:01:32.335] [DEBUG] Installed version for vitest: 5.1.2
+[13:01:32.335] [DEBUG] Getting installed version for msw...
+[13:01:32.335] [DEBUG] Executing command: pnpm list "msw" --json --depth=99
+[13:01:32.620] [DEBUG] No installations found for msw
+[13:01:35.588] [PROMPT] New to Storybook? {"choice":false}
+[13:01:37.880] [PROMPT] What configuration should we install? {"choice":"recommended"}
+[13:01:38.346] [ERROR] [38;2;241;97;97mError: Every project in your workspace is already set up with Storybook. There is nothing to do![39m
+    at Object.configure (file:///home/vscode/.cache/pnpm/dlx/8169e7ca43a6ccaee11a1749925e9f3498c57be65f3d2d4b39a88b4491ecb904/1a22c8bb990-8af/node_modules/.pnpm/create-storybook@10.6.9_react@19.3.1/node_modules/create-storybook/dist/_node-chunks/chunk-TF5T4X67.js:2830:13)
+    at GeneratorExecutionCommand.executeProjectGenerator (file:///home/vscode/.cache/pnpm/dlx/8169e7ca43a6ccaee11a1749925e9f3498c57be65f3d2d4b39a88b4491ecb904/1a22c8bb990-8af/node_modules/.pnpm/create-storybook@10.6.9_react@19.3.1/node_modules/create-storybook/dist/_node-chunks/chunk-TF5T4X67.js:1543:80)
+    at GeneratorExecutionCommand.execute (file:///home/vscode/.cache/pnpm/dlx/8169e7ca43a6ccaee11a1749925e9f3498c57be65f3d2d4b39a88b4491ecb904/1a22c8bb990-8af/node_modules/.pnpm/create-storybook@10.6.9_react@19.3.1/node_modules/create-storybook/dist/_node-chunks/chunk-TF5T4X67.js:1597:72)
+    at executeGeneratorExecution (file:///home/vscode/.cache/pnpm/dlx/8169e7ca43a6ccaee11a1749925e9f3498c57be65f3d2d4b39a88b4491ecb904/1a22c8bb990-8af/node_modules/.pnpm/create-storybook@10.6.9_react@19.3.1/node_modules/create-storybook/dist/_node-chunks/chunk-TF5T4X67.js:1619:74)
+    at doInitiate (file:///home/vscode/.cache/pnpm/dlx/8169e7ca43a6ccaee11a1749925e9f3498c57be65f3d2d4b39a88b4491ecb904/1a22c8bb990-8af/node_modules/.pnpm/create-storybook@10.6.9_react@19.3.1/node_modules/create-storybook/dist/_node-chunks/chunk-TF5T4X67.js:3830:101)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async file:///home/vscode/.cache/pnpm/dlx/8169e7ca43a6ccaee11a1749925e9f3498c57be65f3d2d4b39a88b4491ecb904/1a22c8bb990-8af/node_modules/.pnpm/create-storybook@10.6.9_react@19.3.1/node_modules/create-storybook/dist/_node-chunks/chunk-TF5T4X67.js:3894:20
+    at async withTelemetry (file:///home/vscode/.cache/pnpm/dlx/8169e7ca43a6ccaee11a1749925e9f3498c57be65f3d2d4b39a88b4491ecb904/1a22c8bb990-8af/node_modules/.pnpm/storybook@10.6.9_react@19.3.1/node_modules/storybook/dist/_node-chunks/chunk-D3D6PF2F.js:142:12)
+    at async initiate (file:///home/vscode/.cache/pnpm/dlx/8169e7ca43a6ccaee11a1749925e9f3498c57be65f3d2d4b39a88b4491ecb904/1a22c8bb990-8af/node_modules/.pnpm/create-storybook@10.6.9_react@19.3.1/node_modules/create-storybook/dist/_node-chunks/chunk-TF5T4X67.js:3885:24)
+    at async _Command.<anonymous> (file:///home/vscode/.cache/pnpm/dlx/8169e7ca43a6ccaee11a1749925e9f3498c57be65f3d2d4b39a88b4491ecb904/1a22c8bb990-8af/node_modules/.pnpm/create-storybook@10.6.9_react@19.3.1/node_modules/create-storybook/dist/_node-chunks/run-4LOEQICH.js:2716:3)

@@ -1,0 +1,12 @@
+<button
+  type="button"
+  (click)="clicked.emit()"
+  class="flex border font-bold text-blue-100 p-3 rounded-2xl bg-cyan-900 gap-2 cursor-pointer"
+>
+  <svg
+    lucideLayers
+    class="w-5 h-5 text-orange-600"
+  />
+
+  <span class="m-auto">{{ layerName() }}</span>
+</button>

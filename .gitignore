@@ -26,6 +26,9 @@
 # rust
 **/target/
 
+# angular
+**/.angular/
+
 # cloudeflare
 **/.wrangler/
 **/.dev.vars
@@ -33,3 +36,6 @@
 # tool
 **/repomix.config.json
 **/repomix-output.xml
+**/storybook-static/
+**/monkey-story-dist/
+**/.monkey-story/

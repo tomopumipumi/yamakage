@@ -1,0 +1,11 @@
+<div class="relative w-full h-full">
+  <div
+    class="w-full h-full"
+    leaflet
+    [leafletOptions]="mapOptions"
+    [leafletZoom]="zoom()"
+    (leafletMapReady)="map.set($event)"
+    (leafletClick)="onMapClick($event)"
+    (leafletZoomChange)="onZoomChange($event)"
+  ></div>
+</div>

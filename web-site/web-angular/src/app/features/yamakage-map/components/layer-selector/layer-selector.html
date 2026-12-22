@@ -1,0 +1,17 @@
+<div (appClickOutside)="isMenuOpen.set(false)">
+  <app-menu-button
+    [layerName]="currentLayer().name"
+    (clicked)="isMenuOpen.update((open) => !open)"
+  />
+
+  @if (isMenuOpen()) {
+    <div>Select Map Type</div>
+    @for (l of layers(); track l.id) {
+      <app-layer-row
+        [currentId]="currentLayerId()"
+        [layer]="l"
+        (clicked)="currentLayerId.set(l.id); isMenuOpen.set(false)"
+      />
+    }
+  }
+</div>

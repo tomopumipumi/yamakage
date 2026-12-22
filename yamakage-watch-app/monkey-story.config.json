@@ -1,0 +1,19 @@
+{
+    "stories": [
+        "source/**/*.stories.mc"
+    ],
+    "device": "edge1030",
+    "manifestPath": "manifest.xml",
+    "junglePaths": [
+        "monkey.jungle",
+        "monkey.debug.jungle"
+    ],
+    "capture": {
+        "devices": [
+            "edge1030"
+        ],
+        "settleMs": 250,
+        "delayMs": 900
+    },
+    "outDir": ".monkey-story"
+}
