@@ -4,7 +4,7 @@ project.typecheck = gradual
 base.sourcePath = source;lib/monkey-hooks/src
 base.resourcePath = resources
 
-base.excludeAnnotations = test
+base.excludeAnnotations = test;story
 
 approachs50.resourcePath = resources;resources-complication
 approachs7042mm.resourcePath = resources;resources-complication

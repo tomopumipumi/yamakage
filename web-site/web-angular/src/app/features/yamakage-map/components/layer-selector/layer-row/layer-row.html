@@ -1,0 +1,15 @@
+<button
+  type="button"
+  (click)="clicked.emit()"
+  class="w-full text-left px-3.5 py-2 text-sm transition-colors flex items-center justify-between cursor-pointer"
+  [class]="
+    isSelected()
+      ? 'bg-orange-600/20 text-orange-400 font-semibold'
+      : 'text-slate-300 hover:bg-slate-800 hover:text-white'
+  "
+>
+  {{ layer().name }}
+  @if (isSelected()) {
+    <span class="w-1.5 h-1.5 rounded-full bg-orange-500"></span>
+  }
+</button>

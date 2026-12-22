@@ -1,0 +1,44 @@
+{
+  "name": "Garmin Connect IQ Dev",
+  "build": {
+    "dockerfile": "Dockerfile"
+  },
+  "features": {
+    "ghcr.io/devcontainers/features/node:1": {
+      "version": "lts",
+      "pnpmVersion": "latest"
+    }
+  },
+  "remoteUser": "vscode",
+  "postCreateCommand": "sudo chown vscode:vscode /home/vscode/.Garmin /home/vscode/.Garmin/ConnectIQ /home/vscode/.Garmin/ConnectIQ/Sdks /home/vscode/.Garmin/ConnectIQ/Devices && chmod +x scripts/*.sh",
+  "mounts": [
+    // WSLg
+    "source=/tmp/.X11-unix,target=/tmp/.X11-unix,type=bind",
+    "source=/mnt/wslg,target=/mnt/wslg,type=bind",
+    // Project Setting
+    "source=garmin-config-${devcontainerId},target=/home/vscode/.Garmin,type=volume",
+    // SDK & Devices (Share)
+    "source=garmin-sdks-shared,target=/home/vscode/.Garmin/ConnectIQ/Sdks,type=volume",
+    "source=garmin-devices-shared,target=/home/vscode/.Garmin/ConnectIQ/Devices,type=volume",
+    // Dev Key
+    "source=${localEnv:HOME}/projects/garmin/.key,target=/home/vscode/.garmin-keys,type=bind,readonly"
+  ],
+  "containerEnv": {
+    "DISPLAY": ":0",
+    "WAYLAND_DISPLAY": "wayland-0",
+    "XDG_RUNTIME_DIR": "/mnt/wslg/runtime-dir",
+    "PULSE_SERVER": "/mnt/wslg/PulseServer",
+    "GARMIN_KEY_PATH": "/home/vscode/.garmin-keys/developer_key",
+    "GARMIN_DEVICE": "venu3"
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "garmin.monkey-c"
+      ],
+      "settings": {
+        "monkeyC.developerKeyPath": "/home/vscode/.garmin-keys/developer_key"
+      }
+    }
+  }
+}
