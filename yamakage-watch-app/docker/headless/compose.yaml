@@ -1,0 +1,36 @@
+services:
+  monkey-story-capture:
+    build:
+      context: ../..
+      dockerfile: docker/headless/Dockerfile
+    image: yamakage-ciq-headless:latest
+    shm_size: "1gb"
+    working_dir: /workspace
+    environment:
+      GARMIN_KEY_PATH: /home/vscode/.garmin-keys/developer_key
+    volumes:
+      - ../..:/workspace
+      - headless-node-modules:/workspace/node_modules
+      - headless-pnpm-store:/home/vscode/.local/share/pnpm/store
+      - garmin-sdks-shared:/home/vscode/.Garmin/ConnectIQ/Sdks:ro
+      - garmin-devices-shared:/home/vscode/.Garmin/ConnectIQ/Devices:ro
+      - ${HOME}/projects/garmin/.key:/home/vscode/.garmin-keys:ro
+    command:
+      - bash
+      - -lc
+      - |
+        set -euo pipefail
+        if [ -f pnpm-lock.yaml ]; then
+          pnpm install --frozen-lockfile --store-dir /home/vscode/.local/share/pnpm/store
+        else
+          pnpm install --no-lockfile --store-dir /home/vscode/.local/share/pnpm/store
+        fi
+        pnpm exec monkey-story capture --headless
+
+volumes:
+  headless-node-modules:
+  headless-pnpm-store:
+  garmin-sdks-shared:
+    external: true
+  garmin-devices-shared:
+    external: true

@@ -10,7 +10,14 @@
     ],
     "capture": {
         "devices": [
-            "edge1030"
+            "edge1030",
+            "fenix947mm",
+            "fr265",
+            "enduro4",
+            "approachs7247mm",
+            "epix2pro51mm",
+            "fenix7xpro",
+            "instinctcrossoveramoled"
         ],
         "settleMs": 250,
         "delayMs": 900
