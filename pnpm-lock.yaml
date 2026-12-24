@@ -90,8 +90,8 @@ importers:
         specifier: ^0.7.3
         version: 0.7.3
       monkey-story:
-        specifier: file:monkey-story-0.0.1.tgz
-        version: file:yamakage-watch-app/monkey-story-0.0.1.tgz
+        specifier: ^0.1.0
+        version: 0.1.0
       prettier:
         specifier: ^3.9.5
         version: 3.9.6
@@ -1611,9 +1611,9 @@ packages:
   minimist@1.2.8:
     resolution: {integrity: sha512-2yyAR8qBkN3YuheJanUpWC5U3bb5osDywNB8RzDVlDwDHbocAJveqqj1u8+SVD7jkWT4yvsHCpWqqWqAxb0zCA==}
 
-  monkey-story@file:yamakage-watch-app/monkey-story-0.0.1.tgz:
-    resolution: {integrity: sha512-ryFGaTAC4lSzc3JYzIPx+zkdvTPLAnD8xiy4Kmu8F3Vx7lYgGCLYtNiO2t4aEZYQ9W0Y410QPnkBAQEnGtnApw==, tarball: file:yamakage-watch-app/monkey-story-0.0.1.tgz}
-    version: 0.0.1
+  monkey-story@0.1.0:
+    resolution: {integrity: sha512-w1vpZukmmMVpZZpeYvAuVB5aasOcXMK34NuO4/NhygDX9x7pnZNQVz14TB0fWnCRRB8d+Lk1S5vKlfrKIIP8Rw==}
+    engines: {node: '>=20'}
     hasBin: true
 
   ms@2.1.3:
@@ -3083,7 +3083,7 @@ snapshots:
 
   minimist@1.2.8: {}
 
-  monkey-story@file:yamakage-watch-app/monkey-story-0.0.1.tgz:
+  monkey-story@0.1.0:
     dependencies:
       chokidar: 6.0.1
       tinyglobby: 0.2.17
