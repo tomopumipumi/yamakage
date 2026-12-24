@@ -11,7 +11,10 @@ module MainRenderStories {
 
     function getMeta() as Dictionary {
         return {
-            :title => "Features/Main/MainRender"
+            :title => "Features/Main/MainRender",
+            :capture => {
+                :settleMs => 400
+            }
         };
     }
 
@@ -27,15 +30,8 @@ module MainRenderStories {
                         :teardownAnimated
                     ),
                     :animate => 80,
-                    :props => {
-                        :mode => TargetMode.SUN,
-                        :isAnimOn => true,
-                        :isGpsReady => true,
-                        :gpsText => "GPS: READY",
-                        :gpsColor => Graphics.COLOR_GREEN,
-                        :step => 0.01f,
-                        :intervalMs => 80
-                    }
+                    :capture => { :skip => true },
+                    :props => { :mode => TargetMode.SUN }
                 },
                 {
                     :name => "Moon - Animated (GPS Ready)",
@@ -46,34 +42,18 @@ module MainRenderStories {
                         :teardownAnimated
                     ),
                     :animate => 80,
-                    :props => {
-                        :mode => TargetMode.MOON,
-                        :isAnimOn => true,
-                        :isGpsReady => true,
-                        :gpsText => "GPS: READY",
-                        :gpsColor => Graphics.COLOR_GREEN,
-                        :step => 0.01f,
-                        :intervalMs => 80
-                    }
+                    :capture => { :skip => true },
+                    :props => { :mode => TargetMode.MOON }
                 },
                 {
                     :name => "Sun - Peak (GPS Ready)",
                     :render => new Method(MainRenderStories, :renderStatic),
-                    :props => {
-                        :mode => TargetMode.SUN,
-                        :isAnimOn => true,
-                        :progress => 0.5f,
-                        :isGpsReady => true,
-                        :gpsText => "GPS: READY",
-                        :gpsColor => Graphics.COLOR_GREEN
-                    }
+                    :props => { :progress => 0.5f }
                 },
                 {
                     :name => "Sun - Searching GPS",
                     :render => new Method(MainRenderStories, :renderStatic),
                     :props => {
-                        :mode => TargetMode.SUN,
-                        :isAnimOn => true,
                         :progress => 0.35f,
                         :isGpsReady => false,
                         :gpsText => "GPS: SEARCHING...",
@@ -84,7 +64,6 @@ module MainRenderStories {
                     :name => "Sun - No GPS (Disabled)",
                     :render => new Method(MainRenderStories, :renderStatic),
                     :props => {
-                        :mode => TargetMode.SUN,
                         :isAnimOn => false,
                         :progress => 0.25f,
                         :isGpsReady => false,
@@ -98,10 +77,7 @@ module MainRenderStories {
                     :props => {
                         :mode => TargetMode.MOON,
                         :isAnimOn => false,
-                        :progress => 0.5f,
-                        :isGpsReady => true,
-                        :gpsText => "GPS: READY",
-                        :gpsColor => Graphics.COLOR_GREEN
+                        :progress => 0.5f
                     }
                 }
             ] as Array<Dictionary>
@@ -118,9 +94,12 @@ module MainRenderStories {
     }
 
     function renderAnimated(dc as Graphics.Dc, props as Dictionary) as Void {
-        var isAnimOn = props[:isAnimOn] as Boolean;
-        var step = props[:step] as Float;
-        var intervalMs = props[:intervalMs] as Number;
+        var isAnimOn = resolveBoolean(props, :isAnimOn, true);
+        var rawStep = props.get(:step);
+        var step = rawStep instanceof Lang.Float ? rawStep as Float : 0.01f;
+        var rawInterval = props.get(:intervalMs);
+        var intervalMs =
+            rawInterval instanceof Lang.Number ? rawInterval as Number : 80;
 
         var elapsed = System.getTimer() - _animStartMs;
         if (elapsed < 0) {
@@ -134,35 +113,59 @@ module MainRenderStories {
         }
 
         var sparkleBuffer = isAnimOn ? _sparkleBuffer : null;
-        var renderProps = buildMainProps(
-            dc,
-            props[:mode] as Number,
-            isAnimOn,
-            progress,
-            sparkleBuffer,
-            props[:gpsText] as String,
-            props[:gpsColor] as Graphics.ColorType,
-            props[:isGpsReady] as Boolean
-        );
-
-        MainRender.render(dc, renderProps);
+        renderMainFromProps(dc, props, isAnimOn, progress, sparkleBuffer);
     }
 
     function renderStatic(dc as Graphics.Dc, props as Dictionary) as Void {
-        var isAnimOn = props[:isAnimOn] as Boolean;
+        var isAnimOn = resolveBoolean(props, :isAnimOn, true);
+        var rawProgress = props.get(:progress);
+        var progress =
+            rawProgress instanceof Lang.Float ? rawProgress as Float : 0.5f;
         var sparkleBuffer = isAnimOn ? createMockSparkleBuffer() : null;
+
+        renderMainFromProps(dc, props, isAnimOn, progress, sparkleBuffer);
+    }
+
+    function renderMainFromProps(
+        dc as Graphics.Dc,
+        props as Dictionary,
+        isAnimOn as Boolean,
+        progress as Float,
+        sparkleBuffer as Array?
+    ) as Void {
+        var rawMode = props.get(:mode);
+        var mode =
+            rawMode instanceof Lang.Number ? rawMode as Number : TargetMode.SUN;
+        var rawGpsText = props.get(:gpsText);
+        var gpsText =
+            rawGpsText instanceof Lang.String
+                ? rawGpsText as String
+                : "GPS: READY";
+        var gpsColor = props.hasKey(:gpsColor)
+            ? props.get(:gpsColor) as Graphics.ColorType
+            : Graphics.COLOR_GREEN;
+        var isGpsReady = resolveBoolean(props, :isGpsReady, true);
+
         var renderProps = buildMainProps(
             dc,
-            props[:mode] as Number,
+            mode,
             isAnimOn,
-            props[:progress] as Float,
+            progress,
             sparkleBuffer,
-            props[:gpsText] as String,
-            props[:gpsColor] as Graphics.ColorType,
-            props[:isGpsReady] as Boolean
+            gpsText,
+            gpsColor,
+            isGpsReady
         );
-
         MainRender.render(dc, renderProps);
+    }
+
+    function resolveBoolean(
+        props as Dictionary,
+        key as Symbol,
+        defaultVal as Boolean
+    ) as Boolean {
+        var raw = props.get(key);
+        return raw instanceof Lang.Boolean ? raw as Boolean : defaultVal;
     }
 
     function buildMainProps(

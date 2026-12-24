@@ -18,9 +18,6 @@ module ButtonStories {
                     :render => new Method(ButtonStories, :renderButton),
                     :props => {
                         :text => "START",
-                        :widthRatio => 0.56f,
-                        :heightRatio => 0.15f,
-                        :font => Graphics.FONT_SMALL,
                         :bgColor => Graphics.COLOR_ORANGE,
                         :textColor => Graphics.COLOR_BLACK
                     }
@@ -30,11 +27,7 @@ module ButtonStories {
                     :render => new Method(ButtonStories, :renderButton),
                     :props => {
                         :text => "CANCEL",
-                        :widthRatio => 0.56f,
-                        :heightRatio => 0.15f,
-                        :font => Graphics.FONT_SMALL,
-                        :bgColor => Graphics.COLOR_DK_GRAY,
-                        :textColor => Graphics.COLOR_WHITE
+                        :bgColor => Graphics.COLOR_DK_GRAY
                     }
                 },
                 {
@@ -42,8 +35,6 @@ module ButtonStories {
                     :render => new Method(ButtonStories, :renderButton),
                     :props => {
                         :text => "NO GPS",
-                        :widthRatio => 0.56f,
-                        :heightRatio => 0.15f,
                         :font => Graphics.FONT_XTINY,
                         :bgColor => 0x222222,
                         :textColor => Graphics.COLOR_LT_GRAY
@@ -57,8 +48,7 @@ module ButtonStories {
                         :widthRatio => 0.32f,
                         :heightRatio => 0.13f,
                         :font => Graphics.FONT_XTINY,
-                        :bgColor => Graphics.COLOR_BLUE,
-                        :textColor => Graphics.COLOR_WHITE
+                        :bgColor => Graphics.COLOR_BLUE
                     }
                 }
             ] as Array<Dictionary>
@@ -68,19 +58,27 @@ module ButtonStories {
     function renderButton(dc as Graphics.Dc, props as Dictionary) as Void {
         var w = dc.getWidth();
         var h = dc.getHeight();
-        var width = (w * (props[:widthRatio] as Float)).toNumber();
-        var height = (h * (props[:heightRatio] as Float)).toNumber();
+        var rawW = props.get(:widthRatio);
+        var widthRatio = rawW instanceof Lang.Float ? rawW as Float : 0.56f;
+        var rawH = props.get(:heightRatio);
+        var heightRatio = rawH instanceof Lang.Float ? rawH as Float : 0.15f;
+        var font = props.hasKey(:font)
+            ? props.get(:font) as Graphics.FontType
+            : Graphics.FONT_SMALL;
+        var textColor = props.hasKey(:textColor)
+            ? props.get(:textColor) as Graphics.ColorType
+            : Graphics.COLOR_WHITE;
 
         Button.render(
             dc,
             props[:text] as String,
             w / 2,
             h / 2,
-            width,
-            height,
-            props[:font] as Graphics.FontType,
+            (w * widthRatio).toNumber(),
+            (h * heightRatio).toNumber(),
+            font,
             props[:bgColor] as Graphics.ColorType,
-            props[:textColor] as Graphics.ColorType
+            textColor
         );
     }
 }

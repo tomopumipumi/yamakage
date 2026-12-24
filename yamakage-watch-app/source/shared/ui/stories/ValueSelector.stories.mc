@@ -21,8 +21,7 @@ module ValueSelectorStories {
                     ),
                     :props => {
                         :label => "Distance",
-                        :valueText => "km",
-                        :isSelected => true
+                        :valueText => "km"
                     }
                 },
                 {
@@ -45,8 +44,7 @@ module ValueSelectorStories {
                     ),
                     :props => {
                         :label => "Elevation Display Format",
-                        :valueText => "Degrees & Min",
-                        :isSelected => true
+                        :valueText => "Degrees & Min"
                     }
                 }
             ] as Array<Dictionary>
@@ -61,6 +59,12 @@ module ValueSelectorStories {
         var rowX = (w - rowW) / 2;
         var rowY = (h - rowH) / 2;
 
+        var rawIsSelected = props.get(:isSelected);
+        var isSelected =
+            rawIsSelected instanceof Lang.Boolean
+                ? rawIsSelected as Boolean
+                : true;
+
         ValueSelector.render(
             dc,
             rowX,
@@ -69,7 +73,7 @@ module ValueSelectorStories {
             rowH,
             props[:label] as String,
             props[:valueText] as String,
-            props[:isSelected] as Boolean
+            isSelected
         );
     }
 }

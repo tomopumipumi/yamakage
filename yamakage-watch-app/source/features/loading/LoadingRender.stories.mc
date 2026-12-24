@@ -10,7 +10,10 @@ module LoadingRenderStories {
 
     function getMeta() as Dictionary {
         return {
-            :title => "Features/Loading/LoadingRender"
+            :title => "Features/Loading/LoadingRender",
+            :capture => {
+                :settleMs => 400
+            }
         };
     }
 
@@ -25,11 +28,10 @@ module LoadingRenderStories {
                         :renderAnimated
                     ),
                     :animate => 80,
+                    :capture => { :skip => true },
                     :props => {
                         :mode => TargetMode.SUN,
-                        :msg => "Loading...",
-                        :font => Graphics.FONT_SMALL,
-                        :speedRadPerSec => 2.0f
+                        :msg => "Loading..."
                     }
                 },
                 {
@@ -40,10 +42,10 @@ module LoadingRenderStories {
                         :renderAnimated
                     ),
                     :animate => 80,
+                    :capture => { :skip => true },
                     :props => {
                         :mode => TargetMode.MOON,
                         :msg => "Calculating...",
-                        :font => Graphics.FONT_SMALL,
                         :speedRadPerSec => 2.5f
                     }
                 },
@@ -53,7 +55,6 @@ module LoadingRenderStories {
                     :props => {
                         :mode => TargetMode.SUN,
                         :msg => "Loading...",
-                        :font => Graphics.FONT_SMALL,
                         :angle => 0.4f
                     }
                 },
@@ -73,8 +74,7 @@ module LoadingRenderStories {
                     :props => {
                         :mode => TargetMode.SUN,
                         :msg => "Hidden Text",
-                        :font => null,
-                        :angle => 0.0f
+                        :font => null
                     }
                 }
             ] as Array<Dictionary>
@@ -86,7 +86,9 @@ module LoadingRenderStories {
     }
 
     function renderAnimated(dc as Graphics.Dc, props as Dictionary) as Void {
-        var speedRadPerSec = props[:speedRadPerSec] as Float;
+        var rawSpeed = props.get(:speedRadPerSec);
+        var speedRadPerSec =
+            rawSpeed instanceof Lang.Float ? rawSpeed as Float : 2.0f;
         var elapsed = System.getTimer() - _animStartMs;
         if (elapsed < 0) {
             elapsed = 0;
@@ -97,21 +99,30 @@ module LoadingRenderStories {
             dc,
             props[:mode] as Number,
             props[:msg] as String,
-            props[:font] as Graphics.FontType?,
+            resolveFont(props),
             angle
         );
         LoadingRender.render(dc, renderProps);
     }
 
     function renderStatic(dc as Graphics.Dc, props as Dictionary) as Void {
+        var rawAngle = props.get(:angle);
+        var angle = rawAngle instanceof Lang.Float ? rawAngle as Float : 0.0f;
         var renderProps = buildLoadingProps(
             dc,
             props[:mode] as Number,
             props[:msg] as String,
-            props[:font] as Graphics.FontType?,
-            props[:angle] as Float
+            resolveFont(props),
+            angle
         );
         LoadingRender.render(dc, renderProps);
+    }
+
+    function resolveFont(props as Dictionary) as Graphics.FontType? {
+        if (!props.hasKey(:font)) {
+            return Graphics.FONT_SMALL;
+        }
+        return props.get(:font) as Graphics.FontType?;
     }
 
     function buildLoadingProps(

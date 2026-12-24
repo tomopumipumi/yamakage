@@ -8,9 +8,13 @@ import Features.Radar.RadarLogic;
 
 (:story)
 module RadarAreaStories {
+    const RADIUS_RATIO = 0.36f;
+    const STEP_DEG = 10;
+
     function getMeta() as Dictionary {
         return {
-            :title => "Features/Radar/Components/RadarArea"
+            :title => "Features/Radar/Components/RadarArea",
+            :beforeRender => new Method(RadarAreaStories, :drawGridBackdrop)
         };
     }
 
@@ -20,62 +24,50 @@ module RadarAreaStories {
                 {
                     :name => "Typical Terrain Profile",
                     :render => new Method(RadarAreaStories, :renderArea),
-                    :props => {
-                        :preset => :typical,
-                        :showGrid => true
-                    }
+                    :props => :typical
                 },
                 {
                     :name => "Close Ridge (Short Distance)",
                     :render => new Method(RadarAreaStories, :renderArea),
-                    :props => {
-                        :preset => :close,
-                        :showGrid => true
-                    }
+                    :props => :close
                 },
                 {
                     :name => "Open Horizon (Near Max)",
                     :render => new Method(RadarAreaStories, :renderArea),
-                    :props => {
-                        :preset => :open,
-                        :showGrid => true
-                    }
+                    :props => :open
                 },
                 {
                     :name => "Area Only (No Grid)",
+                    :beforeRender => null,
                     :render => new Method(RadarAreaStories, :renderArea),
-                    :props => {
-                        :preset => :typical,
-                        :showGrid => false
-                    }
+                    :props => :typical
                 },
                 {
                     :name => "Empty Profiles (No Draw)",
                     :render => new Method(RadarAreaStories, :renderArea),
-                    :props => {
-                        :preset => :empty,
-                        :showGrid => true
-                    }
+                    :props => :empty
                 }
             ] as Array<Dictionary>
         );
     }
 
-    function renderArea(dc as Graphics.Dc, props as Dictionary) as Void {
+    function drawGridBackdrop(dc as Graphics.Dc) as Void {
         var w = dc.getWidth();
         var h = dc.getHeight();
-        var cx = w / 2;
-        var cy = h / 2;
         var minDim = w < h ? w : h;
-        var radius = (minDim * 0.36f).toFloat();
-        var stepDeg = 10;
+        var radius = (minDim * RADIUS_RATIO).toFloat();
 
-        if (props[:showGrid] as Boolean) {
-            RadarGrid.render(dc, cx, cy, radius, Graphics.FONT_XTINY);
-        }
+        RadarGrid.render(dc, w / 2, h / 2, radius, Graphics.FONT_XTINY);
+    }
 
-        var profiles = createProfiles(props[:preset] as Symbol, stepDeg);
-        RadarArea.render(dc, profiles, stepDeg, cx, cy, radius);
+    function renderArea(dc as Graphics.Dc, preset as Symbol) as Void {
+        var w = dc.getWidth();
+        var h = dc.getHeight();
+        var minDim = w < h ? w : h;
+        var radius = (minDim * RADIUS_RATIO).toFloat();
+
+        var profiles = createProfiles(preset, STEP_DEG);
+        RadarArea.render(dc, profiles, STEP_DEG, w / 2, h / 2, radius);
     }
 
     function createProfiles(

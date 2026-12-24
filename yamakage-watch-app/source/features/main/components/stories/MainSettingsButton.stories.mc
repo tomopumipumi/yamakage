@@ -18,14 +18,8 @@ module MainSettingsButtonStories {
                     :name => "Default",
                     :render => new Method(
                         MainSettingsButtonStories,
-                        :renderButton
-                    ),
-                    :props => {
-                        :widthRatio => 0.16f,
-                        :heightRatio => 0.11f,
-                        :font => Graphics.FONT_XTINY,
-                        :showGuide => false
-                    }
+                        :renderDefaultButton
+                    )
                 },
                 {
                     :name => "Wide Button",
@@ -36,38 +30,38 @@ module MainSettingsButtonStories {
                     :props => {
                         :widthRatio => 0.22f,
                         :heightRatio => 0.13f,
-                        :font => Graphics.FONT_TINY,
-                        :showGuide => false
+                        :font => Graphics.FONT_TINY
                     }
                 },
                 {
                     :name => "With Bezel Clipping Guide",
+                    :beforeRender => new Method(
+                        MainSettingsButtonStories,
+                        :drawBezelGuide
+                    ),
                     :render => new Method(
                         MainSettingsButtonStories,
-                        :renderButton
-                    ),
-                    :props => {
-                        :widthRatio => 0.16f,
-                        :heightRatio => 0.11f,
-                        :font => Graphics.FONT_XTINY,
-                        :showGuide => true
-                    }
+                        :renderDefaultButton
+                    )
                 }
             ] as Array<Dictionary>
         );
     }
 
+    function renderDefaultButton(dc as Graphics.Dc) as Void {
+        renderButton(dc, ({}) as Dictionary);
+    }
+
     function renderButton(dc as Graphics.Dc, props as Dictionary) as Void {
         var w = dc.getWidth();
         var h = dc.getHeight();
-        var btnWidth = (w * (props[:widthRatio] as Float)).toNumber();
-        var btnHeight = (h * (props[:heightRatio] as Float)).toNumber();
-        var font = props[:font] as Graphics.FontType;
-        var showGuide = props[:showGuide] as Boolean;
-
-        if (showGuide) {
-            drawBezelGuide(dc, w, h);
-        }
+        var rawW = props.get(:widthRatio);
+        var widthRatio = rawW instanceof Lang.Float ? rawW as Float : 0.16f;
+        var rawH = props.get(:heightRatio);
+        var heightRatio = rawH instanceof Lang.Float ? rawH as Float : 0.11f;
+        var font = props.hasKey(:font)
+            ? props.get(:font) as Graphics.FontType
+            : Graphics.FONT_XTINY;
 
         if (!System.getDeviceSettings().isTouchScreen) {
             dc.setColor(Graphics.COLOR_DK_GRAY, Graphics.COLOR_TRANSPARENT);
@@ -81,14 +75,19 @@ module MainSettingsButtonStories {
             return;
         }
 
-        MainSettingsButton.render(dc, w, h, btnWidth, btnHeight, font);
+        MainSettingsButton.render(
+            dc,
+            w,
+            h,
+            (w * widthRatio).toNumber(),
+            (h * heightRatio).toNumber(),
+            font
+        );
     }
 
-    function drawBezelGuide(
-        dc as Graphics.Dc,
-        w as Number,
-        h as Number
-    ) as Void {
+    function drawBezelGuide(dc as Graphics.Dc) as Void {
+        var w = dc.getWidth();
+        var h = dc.getHeight();
         var cx = w / 2;
         var cy = h / 2;
         var minDim = w < h ? w : h;

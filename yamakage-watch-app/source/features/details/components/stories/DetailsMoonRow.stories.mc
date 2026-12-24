@@ -1,12 +1,17 @@
 import Toybox.Graphics;
 import Toybox.Lang;
 import Features.Details.Components.DetailsMoonRow;
+import Features.Details.Components.DetailsSeparators;
 
 (:story)
 module DetailsMoonRowStories {
     function getMeta() as Dictionary {
         return {
-            :title => "Features/Details/Components/DetailsMoonRow"
+            :title => "Features/Details/Components/DetailsMoonRow",
+            :beforeRender => new Method(
+                DetailsMoonRowStories,
+                :drawCenterBackdrop
+            )
         };
     }
 
@@ -20,8 +25,6 @@ module DetailsMoonRowStories {
                         :renderMoonRow
                     ),
                     :props => {
-                        :yRatio => 0.5f,
-                        :label => "ILLUM",
                         :value => "0%",
                         :fraction => 0.0f,
                         :phase => 0.0f
@@ -34,8 +37,6 @@ module DetailsMoonRowStories {
                         :renderMoonRow
                     ),
                     :props => {
-                        :yRatio => 0.5f,
-                        :label => "ILLUM",
                         :value => "50%",
                         :fraction => 0.5f,
                         :phase => 0.25f
@@ -48,8 +49,6 @@ module DetailsMoonRowStories {
                         :renderMoonRow
                     ),
                     :props => {
-                        :yRatio => 0.5f,
-                        :label => "ILLUM",
                         :value => "100%",
                         :fraction => 1.0f,
                         :phase => 0.5f
@@ -62,8 +61,6 @@ module DetailsMoonRowStories {
                         :renderMoonRow
                     ),
                     :props => {
-                        :yRatio => 0.5f,
-                        :label => "ILLUM",
                         :value => "50%",
                         :fraction => 0.5f,
                         :phase => 0.75f
@@ -75,9 +72,12 @@ module DetailsMoonRowStories {
                         DetailsMoonRowStories,
                         :renderMoonRow
                     ),
+                    :beforeRender => new Method(
+                        DetailsMoonRowStories,
+                        :drawMoonModeBackdrop
+                    ),
                     :props => {
                         :yRatio => 0.8f,
-                        :label => "ILLUM",
                         :value => "78%",
                         :fraction => 0.78f,
                         :phase => 0.35f
@@ -87,16 +87,31 @@ module DetailsMoonRowStories {
         );
     }
 
+    function drawCenterBackdrop(dc as Graphics.Dc) as Void {
+        DetailsSeparators.render(dc, dc.getWidth(), dc.getHeight(), 3);
+    }
+
+    function drawMoonModeBackdrop(dc as Graphics.Dc) as Void {
+        DetailsSeparators.render(dc, dc.getWidth(), dc.getHeight(), 4);
+    }
+
     function renderMoonRow(dc as Graphics.Dc, props as Dictionary) as Void {
         var w = dc.getWidth();
         var h = dc.getHeight();
-        var centerY = (h * (props[:yRatio] as Float)).toNumber();
+        var rawYRatio = props.get(:yRatio);
+        var yRatio =
+            rawYRatio instanceof Lang.Float ? rawYRatio as Float : 0.5f;
+        var rawLabel = props.get(:label);
+        var label =
+            rawLabel instanceof Lang.String ? rawLabel as String : "ILLUM";
+
+        var centerY = (h * yRatio).toNumber();
         var layoutCtx = [w, Graphics.FONT_XTINY, Graphics.FONT_SMALL];
 
         DetailsMoonRow.render(
             dc,
             centerY,
-            props[:label] as String,
+            label,
             props[:value] as String,
             Graphics.COLOR_BLUE,
             props[:fraction] as Float,

@@ -33,12 +33,8 @@ module MainSunAnimationStories {
                         :teardownAnimated
                     ),
                     :animate => 80,
-                    :props => {
-                        :mode => TargetMode.SUN,
-                        :isAnimOn => true,
-                        :step => 0.01f,
-                        :intervalMs => 80
-                    }
+                    :capture => { :skip => true },
+                    :props => { :mode => TargetMode.SUN }
                 },
                 {
                     :name => "Moon - Animated",
@@ -55,12 +51,8 @@ module MainSunAnimationStories {
                         :teardownAnimated
                     ),
                     :animate => 80,
-                    :props => {
-                        :mode => TargetMode.MOON,
-                        :isAnimOn => true,
-                        :step => 0.01f,
-                        :intervalMs => 80
-                    }
+                    :capture => { :skip => true },
+                    :props => { :mode => TargetMode.MOON }
                 },
                 {
                     :name => "Sun - Peak (Static 0.5)",
@@ -70,7 +62,6 @@ module MainSunAnimationStories {
                     ),
                     :props => {
                         :mode => TargetMode.SUN,
-                        :isAnimOn => true,
                         :progress => 0.5f
                     }
                 },
@@ -104,9 +95,14 @@ module MainSunAnimationStories {
         var h = dc.getHeight();
         var cx = w / 2;
         var mode = props[:mode] as Number;
-        var isAnimOn = props[:isAnimOn] as Boolean;
-        var step = props[:step] as Float;
-        var intervalMs = props[:intervalMs] as Number;
+        var rawAnimOn = props.get(:isAnimOn);
+        var isAnimOn =
+            rawAnimOn instanceof Lang.Boolean ? rawAnimOn as Boolean : true;
+        var rawStep = props.get(:step);
+        var step = rawStep instanceof Lang.Float ? rawStep as Float : 0.01f;
+        var rawInterval = props.get(:intervalMs);
+        var intervalMs =
+            rawInterval instanceof Lang.Number ? rawInterval as Number : 80;
 
         var elapsed = System.getTimer() - _animStartMs;
         if (elapsed < 0) {
@@ -137,8 +133,12 @@ module MainSunAnimationStories {
         var h = dc.getHeight();
         var cx = w / 2;
         var mode = props[:mode] as Number;
-        var isAnimOn = props[:isAnimOn] as Boolean;
-        var progress = props[:progress] as Float;
+        var rawAnimOn = props.get(:isAnimOn);
+        var isAnimOn =
+            rawAnimOn instanceof Lang.Boolean ? rawAnimOn as Boolean : true;
+        var rawProgress = props.get(:progress);
+        var progress =
+            rawProgress instanceof Lang.Float ? rawProgress as Float : 0.5f;
         var sparkleBuffer = isAnimOn ? createMockSparkleBuffer() : null;
 
         MainSunAnimation.render(

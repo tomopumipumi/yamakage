@@ -8,7 +8,11 @@ import Features.Panorama.Components.PanoramaMoonEvents;
 module PanoramaMoonEventsStories {
     function getMeta() as Dictionary {
         return {
-            :title => "Features/Panorama/Components/PanoramaMoonEvents"
+            :title => "Features/Panorama/Components/PanoramaMoonEvents",
+            :beforeRender => new Method(
+                PanoramaMoonEventsStories,
+                :drawGridBackdrop
+            )
         };
     }
 
@@ -24,8 +28,7 @@ module PanoramaMoonEventsStories {
                     :props => {
                         :heading => 95.0f,
                         :riseAz => 95.0f,
-                        :setAz => 265.0f,
-                        :aboveHorizon => true
+                        :setAz => 265.0f
                     }
                 },
                 {
@@ -37,8 +40,7 @@ module PanoramaMoonEventsStories {
                     :props => {
                         :heading => 265.0f,
                         :riseAz => 95.0f,
-                        :setAz => 265.0f,
-                        :aboveHorizon => true
+                        :setAz => 265.0f
                     }
                 },
                 {
@@ -50,8 +52,7 @@ module PanoramaMoonEventsStories {
                     :props => {
                         :heading => 180.0f,
                         :riseAz => 155.0f,
-                        :setAz => 205.0f,
-                        :aboveHorizon => true
+                        :setAz => 205.0f
                     }
                 },
                 {
@@ -71,15 +72,19 @@ module PanoramaMoonEventsStories {
         );
     }
 
+    function drawGridBackdrop(dc as Graphics.Dc) as Void {
+        PanoramaGrid.render(dc, dc.getWidth(), dc.getHeight());
+    }
+
     function renderEvents(dc as Graphics.Dc, props as Dictionary) as Void {
         var w = dc.getWidth();
         var h = dc.getHeight();
         var heading = props[:heading] as Float;
         var riseAz = props[:riseAz] as Float;
         var setAz = props[:setAz] as Float;
-        var aboveHorizon = props[:aboveHorizon] as Boolean;
-
-        PanoramaGrid.render(dc, w, h);
+        var rawAbove = props.get(:aboveHorizon);
+        var aboveHorizon =
+            rawAbove instanceof Lang.Boolean ? rawAbove as Boolean : true;
 
         var paths = createEventPaths(riseAz, setAz, aboveHorizon);
         PanoramaMoonEvents.render(

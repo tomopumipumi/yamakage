@@ -16,18 +16,13 @@ module ToggleStories {
                 {
                     :name => "ON (Selected)",
                     :render => new Method(ToggleStories, :renderToggle),
-                    :props => {
-                        :label => "Animation",
-                        :isOn => true,
-                        :isSelected => true
-                    }
+                    :props => { :label => "Animation" }
                 },
                 {
                     :name => "ON (Unselected)",
                     :render => new Method(ToggleStories, :renderToggle),
                     :props => {
                         :label => "Animation",
-                        :isOn => true,
                         :isSelected => false
                     }
                 },
@@ -36,8 +31,7 @@ module ToggleStories {
                     :render => new Method(ToggleStories, :renderToggle),
                     :props => {
                         :label => "Alert",
-                        :isOn => false,
-                        :isSelected => true
+                        :isOn => false
                     }
                 },
                 {
@@ -52,11 +46,7 @@ module ToggleStories {
                 {
                     :name => "Long Label (Overflow Check)",
                     :render => new Method(ToggleStories, :renderToggle),
-                    :props => {
-                        :label => "Background Sparkle Animation",
-                        :isOn => true,
-                        :isSelected => true
-                    }
+                    :props => { :label => "Background Sparkle Animation" }
                 }
             ] as Array<Dictionary>
         );
@@ -70,6 +60,14 @@ module ToggleStories {
         var rowX = (w - rowW) / 2;
         var rowY = (h - rowH) / 2;
 
+        var rawIsOn = props.get(:isOn);
+        var isOn = rawIsOn instanceof Lang.Boolean ? rawIsOn as Boolean : true;
+        var rawIsSelected = props.get(:isSelected);
+        var isSelected =
+            rawIsSelected instanceof Lang.Boolean
+                ? rawIsSelected as Boolean
+                : true;
+
         Toggle.render(
             dc,
             rowX,
@@ -77,8 +75,8 @@ module ToggleStories {
             rowW,
             rowH,
             props[:label] as String,
-            props[:isOn] as Boolean,
-            props[:isSelected] as Boolean
+            isOn,
+            isSelected
         );
     }
 }

@@ -15,11 +15,7 @@ module RadarGridStories {
             [
                 {
                     :name => "Default (FONT_XTINY)",
-                    :render => new Method(RadarGridStories, :renderGrid),
-                    :props => {
-                        :radiusRatio => 0.36f,
-                        :font => Graphics.FONT_XTINY
-                    }
+                    :render => new Method(RadarGridStories, :renderDefaultGrid)
                 },
                 {
                     :name => "Larger Labels (FONT_SMALL)",
@@ -32,22 +28,33 @@ module RadarGridStories {
                 {
                     :name => "Compact Radius (0.28)",
                     :render => new Method(RadarGridStories, :renderGrid),
-                    :props => {
-                        :radiusRatio => 0.28f,
-                        :font => Graphics.FONT_XTINY
-                    }
+                    :props => { :radiusRatio => 0.28f }
                 }
             ] as Array<Dictionary>
         );
+    }
+
+    function renderDefaultGrid(dc as Graphics.Dc) as Void {
+        renderGrid(dc, ({}) as Dictionary);
     }
 
     function renderGrid(dc as Graphics.Dc, props as Dictionary) as Void {
         var w = dc.getWidth();
         var h = dc.getHeight();
         var minDim = w < h ? w : h;
-        var radius = (minDim * (props[:radiusRatio] as Float)).toFloat();
-        var font = props[:font] as Graphics.FontType;
+        var rawRatio = props.get(:radiusRatio);
+        var radiusRatio =
+            rawRatio instanceof Lang.Float ? rawRatio as Float : 0.36f;
+        var font = props.hasKey(:font)
+            ? props.get(:font) as Graphics.FontType
+            : Graphics.FONT_XTINY;
 
-        RadarGrid.render(dc, w / 2, h / 2, radius, font);
+        RadarGrid.render(
+            dc,
+            w / 2,
+            h / 2,
+            (minDim * radiusRatio).toFloat(),
+            font
+        );
     }
 }

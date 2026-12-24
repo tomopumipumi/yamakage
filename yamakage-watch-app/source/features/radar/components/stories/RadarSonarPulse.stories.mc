@@ -7,11 +7,18 @@ import Features.Radar.Components.RadarSonarPulse;
 
 (:story)
 module RadarSonarPulseStories {
+    const RADIUS_RATIO = 0.36f;
+    const CYCLE_MS = 3000;
+
     var _animStartMs as Number = 0;
 
     function getMeta() as Dictionary {
         return {
-            :title => "Features/Radar/Components/RadarSonarPulse"
+            :title => "Features/Radar/Components/RadarSonarPulse",
+            :beforeRender => new Method(
+                RadarSonarPulseStories,
+                :drawGridBackdrop
+            )
         };
     }
 
@@ -19,6 +26,7 @@ module RadarSonarPulseStories {
         return (
             [
                 {
+                    // Skip unstable ripple frames in capture (still available in dev)
                     :name => "Animated (Sonar Ripple)",
                     :setup => new Method(
                         RadarSonarPulseStories,
@@ -29,10 +37,7 @@ module RadarSonarPulseStories {
                         :renderAnimated
                     ),
                     :animate => 80,
-                    :props => {
-                        :cycleMs => 3000,
-                        :showGrid => true
-                    }
+                    :capture => { :skip => true }
                 },
                 {
                     :name => "Static - Phase 0.15 (Inner Green)",
@@ -40,10 +45,7 @@ module RadarSonarPulseStories {
                         RadarSonarPulseStories,
                         :renderStatic
                     ),
-                    :props => {
-                        :progress => 0.15f,
-                        :showGrid => true
-                    }
+                    :props => 0.15f
                 },
                 {
                     :name => "Static - Phase 0.35 (Mid Green)",
@@ -51,21 +53,17 @@ module RadarSonarPulseStories {
                         RadarSonarPulseStories,
                         :renderStatic
                     ),
-                    :props => {
-                        :progress => 0.35f,
-                        :showGrid => true
-                    }
+                    :props => 0.35f
                 },
                 {
+                    // Disable grid underlay to inspect outer gray ring contrast
                     :name => "Static - Phase 0.70 (Outer Gray)",
+                    :beforeRender => null,
                     :render => new Method(
                         RadarSonarPulseStories,
                         :renderStatic
                     ),
-                    :props => {
-                        :progress => 0.7f,
-                        :showGrid => false
-                    }
+                    :props => 0.7f
                 }
             ] as Array<Dictionary>
         );
@@ -75,37 +73,35 @@ module RadarSonarPulseStories {
         _animStartMs = System.getTimer();
     }
 
-    function renderAnimated(dc as Graphics.Dc, props as Dictionary) as Void {
-        var cycleMs = props[:cycleMs] as Number;
+    function drawGridBackdrop(dc as Graphics.Dc) as Void {
+        var w = dc.getWidth();
+        var h = dc.getHeight();
+        var minDim = w < h ? w : h;
+        var radius = (minDim * RADIUS_RATIO).toFloat();
+
+        RadarGrid.render(dc, w / 2, h / 2, radius, Graphics.FONT_XTINY);
+    }
+
+    function renderAnimated(dc as Graphics.Dc) as Void {
         var elapsed = System.getTimer() - _animStartMs;
         if (elapsed < 0) {
             elapsed = 0;
         }
-        var progress = (elapsed % cycleMs).toFloat() / cycleMs.toFloat();
-        drawSonar(dc, progress, props[:showGrid] as Boolean);
+        var progress = (elapsed % CYCLE_MS).toFloat() / CYCLE_MS.toFloat();
+        drawSonar(dc, progress);
     }
 
-    function renderStatic(dc as Graphics.Dc, props as Dictionary) as Void {
-        drawSonar(dc, props[:progress] as Float, props[:showGrid] as Boolean);
+    function renderStatic(dc as Graphics.Dc, progress as Float) as Void {
+        drawSonar(dc, progress);
     }
 
-    function drawSonar(
-        dc as Graphics.Dc,
-        progress as Float,
-        showGrid as Boolean
-    ) as Void {
+    function drawSonar(dc as Graphics.Dc, progress as Float) as Void {
         var w = dc.getWidth();
         var h = dc.getHeight();
-        var cx = w / 2;
-        var cy = h / 2;
         var minDim = w < h ? w : h;
-        var radius = (minDim * 0.36f).toFloat();
-
-        if (showGrid) {
-            RadarGrid.render(dc, cx, cy, radius, Graphics.FONT_XTINY);
-        }
-
+        var radius = (minDim * RADIUS_RATIO).toFloat();
         var sweepAngle = (progress * Math.PI * 2.0).toFloat();
-        RadarSonarPulse.render(dc, cx, cy, radius, sweepAngle);
+
+        RadarSonarPulse.render(dc, w / 2, h / 2, radius, sweepAngle);
     }
 }

@@ -12,7 +12,11 @@ module PanoramaSunPathStories {
 
     function getMeta() as Dictionary {
         return {
-            :title => "Features/Panorama/Components/PanoramaSunPath"
+            :title => "Features/Panorama/Components/PanoramaSunPath",
+            :beforeRender => new Method(
+                PanoramaSunPathStories,
+                :drawGridBackdrop
+            )
         };
     }
 
@@ -30,10 +34,8 @@ module PanoramaSunPathStories {
                         :renderAnimated
                     ),
                     :animate => 80,
-                    :props => {
-                        :heading => 180.0f,
-                        :activeIndex => 4
-                    }
+                    :capture => { :skip => true },
+                    :props => { :activeIndex => 4 }
                 },
                 {
                     :name => "Midday Peak (Static)",
@@ -42,7 +44,6 @@ module PanoramaSunPathStories {
                         :renderStatic
                     ),
                     :props => {
-                        :heading => 180.0f,
                         :pulsePhase => 0.45f,
                         :activeIndex => 4
                     }
@@ -65,11 +66,7 @@ module PanoramaSunPathStories {
                         PanoramaSunPathStories,
                         :renderStatic
                     ),
-                    :props => {
-                        :heading => 180.0f,
-                        :pulsePhase => 0.0f,
-                        :activeIndex => 0
-                    }
+                    :props => { :activeIndex => 0 }
                 }
             ] as Array<Dictionary>
         );
@@ -77,6 +74,10 @@ module PanoramaSunPathStories {
 
     function setupAnimated() as Void {
         _animStartMs = System.getTimer();
+    }
+
+    function drawGridBackdrop(dc as Graphics.Dc) as Void {
+        PanoramaGrid.render(dc, dc.getWidth(), dc.getHeight());
     }
 
     function renderAnimated(dc as Graphics.Dc, props as Dictionary) as Void {
@@ -89,7 +90,10 @@ module PanoramaSunPathStories {
     }
 
     function renderStatic(dc as Graphics.Dc, props as Dictionary) as Void {
-        drawSunPath(dc, props, props[:pulsePhase] as Float);
+        var rawPulse = props.get(:pulsePhase);
+        var pulsePhase =
+            rawPulse instanceof Lang.Float ? rawPulse as Float : 0.0f;
+        drawSunPath(dc, props, pulsePhase);
     }
 
     function drawSunPath(
@@ -99,10 +103,10 @@ module PanoramaSunPathStories {
     ) as Void {
         var w = dc.getWidth();
         var h = dc.getHeight();
-        var heading = props[:heading] as Float;
+        var rawHeading = props.get(:heading);
+        var heading =
+            rawHeading instanceof Lang.Float ? rawHeading as Float : 180.0f;
         var activeIndex = props[:activeIndex] as Number;
-
-        PanoramaGrid.render(dc, w, h);
 
         var paths = createMockPaths(activeIndex);
         PanoramaSunPath.render(dc, paths, heading, w, h, pulsePhase);

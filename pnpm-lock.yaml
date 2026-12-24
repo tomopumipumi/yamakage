@@ -1612,7 +1612,7 @@ packages:
     resolution: {integrity: sha512-2yyAR8qBkN3YuheJanUpWC5U3bb5osDywNB8RzDVlDwDHbocAJveqqj1u8+SVD7jkWT4yvsHCpWqqWqAxb0zCA==}
 
   monkey-story@file:yamakage-watch-app/monkey-story-0.0.1.tgz:
-    resolution: {integrity: sha512-HYcUqwgJLZjKySgU1ytQDnKkzt4HcbpaWt7SwHxaD7uVMvtN1LsaRZhniZrl1IYS2Cb8mOJRmynTX17uDMe4Gw==, tarball: file:yamakage-watch-app/monkey-story-0.0.1.tgz}
+    resolution: {integrity: sha512-ryFGaTAC4lSzc3JYzIPx+zkdvTPLAnD8xiy4Kmu8F3Vx7lYgGCLYtNiO2t4aEZYQ9W0Y410QPnkBAQEnGtnApw==, tarball: file:yamakage-watch-app/monkey-story-0.0.1.tgz}
     version: 0.0.1
     hasBin: true
 

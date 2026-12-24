@@ -5,6 +5,8 @@ import Shared.Core.Enums.TargetMode;
 
 (:story)
 module MainTargetSelectorStories {
+    const CENTER_Y_RATIO = 0.5f;
+
     function getMeta() as Dictionary {
         return {
             :title => "Features/Main/Components/MainTargetSelector"
@@ -20,10 +22,7 @@ module MainTargetSelectorStories {
                         MainTargetSelectorStories,
                         :renderSelector
                     ),
-                    :props => {
-                        :mode => TargetMode.SUN,
-                        :yRatio => 0.5f
-                    }
+                    :props => TargetMode.SUN
                 },
                 {
                     :name => "Moon Mode",
@@ -31,19 +30,15 @@ module MainTargetSelectorStories {
                         MainTargetSelectorStories,
                         :renderSelector
                     ),
-                    :props => {
-                        :mode => TargetMode.MOON,
-                        :yRatio => 0.5f
-                    }
+                    :props => TargetMode.MOON
                 }
             ] as Array<Dictionary>
         );
     }
 
-    function renderSelector(dc as Graphics.Dc, props as Dictionary) as Void {
+    function renderSelector(dc as Graphics.Dc, mode as Number) as Void {
         var cx = dc.getWidth() / 2;
-        var y = (dc.getHeight() * (props[:yRatio] as Float)).toNumber();
-        var mode = props[:mode] as Number;
+        var y = (dc.getHeight() * CENTER_Y_RATIO).toNumber();
 
         MainTargetSelector.render(dc, cx, y, mode);
     }

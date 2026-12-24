@@ -15,33 +15,29 @@ module PanoramaGridStories {
             [
                 {
                     :name => "Default (0° / 30° / 60°)",
-                    :render => new Method(PanoramaGridStories, :renderGrid),
-                    :props => {
-                        :showCenterGuide => false
-                    }
+                    :render => new Method(PanoramaGridStories, :renderGrid)
                 },
                 {
                     :name => "With Center Vertical Reference",
-                    :render => new Method(PanoramaGridStories, :renderGrid),
-                    :props => {
-                        :showCenterGuide => true
-                    }
+                    :beforeRender => new Method(
+                        PanoramaGridStories,
+                        :drawCenterGuide
+                    ),
+                    :render => new Method(PanoramaGridStories, :renderGrid)
                 }
             ] as Array<Dictionary>
         );
     }
 
-    function renderGrid(dc as Graphics.Dc, props as Dictionary) as Void {
+    function renderGrid(dc as Graphics.Dc) as Void {
+        PanoramaGrid.render(dc, dc.getWidth(), dc.getHeight());
+    }
+
+    function drawCenterGuide(dc as Graphics.Dc) as Void {
         var w = dc.getWidth();
         var h = dc.getHeight();
-        var showCenterGuide = props[:showCenterGuide] as Boolean;
-
-        PanoramaGrid.render(dc, w, h);
-
-        if (showCenterGuide) {
-            dc.setColor(0x38bdf8, Graphics.COLOR_TRANSPARENT);
-            dc.setPenWidth(1);
-            dc.drawLine(w / 2, 0, w / 2, h);
-        }
+        dc.setColor(0x38bdf8, Graphics.COLOR_TRANSPARENT);
+        dc.setPenWidth(1);
+        dc.drawLine(w / 2, 0, w / 2, h);
     }
 }

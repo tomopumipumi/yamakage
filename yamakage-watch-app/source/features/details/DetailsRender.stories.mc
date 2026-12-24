@@ -7,7 +7,10 @@ import Shared.Core.Enums.TargetMode;
 module DetailsRenderStories {
     function getMeta() as Dictionary {
         return {
-            :title => "Features/Details/DetailsRender"
+            :title => "Features/Details/DetailsRender",
+            :capture => {
+                :settleMs => 400
+            }
         };
     }
 
@@ -18,7 +21,6 @@ module DetailsRenderStories {
                     :name => "Sun Mode",
                     :render => new Method(DetailsRenderStories, :renderDetails),
                     :props => {
-                        :hasData => true,
                         :mode => TargetMode.SUN,
                         :sunriseStr => "05:42",
                         :sunsetStr => "18:24",
@@ -29,7 +31,6 @@ module DetailsRenderStories {
                     :name => "Moon Mode (Full Moon)",
                     :render => new Method(DetailsRenderStories, :renderDetails),
                     :props => {
-                        :hasData => true,
                         :mode => TargetMode.MOON,
                         :sunriseStr => "19:15",
                         :sunsetStr => "06:48",
@@ -43,7 +44,6 @@ module DetailsRenderStories {
                     :name => "Moon Mode (Crescent)",
                     :render => new Method(DetailsRenderStories, :renderDetails),
                     :props => {
-                        :hasData => true,
                         :mode => TargetMode.MOON,
                         :sunriseStr => "09:30",
                         :sunsetStr => "22:10",
@@ -57,7 +57,6 @@ module DetailsRenderStories {
                     :name => "Sun Mode (Long Strings)",
                     :render => new Method(DetailsRenderStories, :renderDetails),
                     :props => {
-                        :hasData => true,
                         :mode => TargetMode.SUN,
                         :sunriseStr => "05:42 AM",
                         :sunsetStr => "06:24 PM",
@@ -67,6 +66,9 @@ module DetailsRenderStories {
                 {
                     :name => "No Data (Empty)",
                     :render => new Method(DetailsRenderStories, :renderDetails),
+                    :capture => {
+                        :settleMs => 250
+                    },
                     :props => {
                         :hasData => false,
                         :mode => TargetMode.SUN
@@ -87,7 +89,9 @@ module DetailsRenderStories {
     ) as Array {
         var w = dc.getWidth();
         var h = dc.getHeight();
-        var hasData = props[:hasData] as Boolean;
+        var rawHasData = props.get(:hasData);
+        var hasData =
+            rawHasData instanceof Lang.Boolean ? rawHasData as Boolean : true;
 
         var indices =
             [

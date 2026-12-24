@@ -19,10 +19,7 @@ module DetailsSeparatorsStories {
                         DetailsSeparatorsStories,
                         :renderSeparators
                     ),
-                    :props => {
-                        :rows => 3,
-                        :showGuides => false
-                    }
+                    :props => 3
                 },
                 {
                     :name => "4 Rows (Moon Mode)",
@@ -30,10 +27,7 @@ module DetailsSeparatorsStories {
                         DetailsSeparatorsStories,
                         :renderSeparators
                     ),
-                    :props => {
-                        :rows => 4,
-                        :showGuides => false
-                    }
+                    :props => 4
                 },
                 {
                     :name => "4 Rows (With Row Center Guides)",
@@ -41,38 +35,24 @@ module DetailsSeparatorsStories {
                         DetailsSeparatorsStories,
                         :renderSeparators
                     ),
-                    :props => {
-                        :rows => 4,
-                        :showGuides => true
-                    }
+                    :beforeRender => new Method(
+                        DetailsSeparatorsStories,
+                        :drawFourRowGuides
+                    ),
+                    :props => 4
                 }
             ] as Array<Dictionary>
         );
     }
 
-    function renderSeparators(dc as Graphics.Dc, props as Dictionary) as Void {
-        var w = dc.getWidth();
-        var h = dc.getHeight();
-        var rows = props[:rows] as Number;
-        var showGuides = props[:showGuides] as Boolean;
-
-        DetailsSeparators.render(dc, w, h, rows);
-
-        if (showGuides) {
-            drawRowGuides(dc, w, h, rows);
-        }
+    function renderSeparators(dc as Graphics.Dc, rows as Number) as Void {
+        DetailsSeparators.render(dc, dc.getWidth(), dc.getHeight(), rows);
     }
 
-    function drawRowGuides(
-        dc as Graphics.Dc,
-        w as Number,
-        h as Number,
-        rows as Number
-    ) as Void {
-        var ratios =
-            rows == 4
-                ? [0.2f, 0.4f, 0.6f, 0.8f] as Array<Float>
-                : [0.25f, 0.5f, 0.75f] as Array<Float>;
+    function drawFourRowGuides(dc as Graphics.Dc) as Void {
+        var w = dc.getWidth();
+        var h = dc.getHeight();
+        var ratios = [0.2f, 0.4f, 0.6f, 0.8f] as Array<Float>;
 
         dc.setColor(0x38bdf8, Graphics.COLOR_TRANSPARENT);
         for (var i = 0; i < ratios.size(); i++) {

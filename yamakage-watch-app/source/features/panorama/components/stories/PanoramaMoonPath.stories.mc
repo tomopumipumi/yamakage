@@ -12,7 +12,11 @@ module PanoramaMoonPathStories {
 
     function getMeta() as Dictionary {
         return {
-            :title => "Features/Panorama/Components/PanoramaMoonPath"
+            :title => "Features/Panorama/Components/PanoramaMoonPath",
+            :beforeRender => new Method(
+                PanoramaMoonPathStories,
+                :drawGridBackdrop
+            )
         };
     }
 
@@ -30,8 +34,8 @@ module PanoramaMoonPathStories {
                         :renderAnimated
                     ),
                     :animate => 80,
+                    :capture => { :skip => true },
                     :props => {
-                        :heading => 180.0f,
                         :fraction => 1.0f,
                         :phase => 0.5f,
                         :activeIndex => 4
@@ -44,7 +48,6 @@ module PanoramaMoonPathStories {
                         :renderStatic
                     ),
                     :props => {
-                        :heading => 180.0f,
                         :fraction => 1.0f,
                         :phase => 0.5f,
                         :pulsePhase => 0.45f,
@@ -58,7 +61,6 @@ module PanoramaMoonPathStories {
                         :renderStatic
                     ),
                     :props => {
-                        :heading => 180.0f,
                         :fraction => 0.25f,
                         :phase => 0.2f,
                         :pulsePhase => 0.3f,
@@ -72,10 +74,8 @@ module PanoramaMoonPathStories {
                         :renderStatic
                     ),
                     :props => {
-                        :heading => 180.0f,
                         :fraction => 0.8f,
                         :phase => 0.4f,
-                        :pulsePhase => 0.0f,
                         :activeIndex => 0
                     }
                 }
@@ -85,6 +85,10 @@ module PanoramaMoonPathStories {
 
     function setupAnimated() as Void {
         _animStartMs = System.getTimer();
+    }
+
+    function drawGridBackdrop(dc as Graphics.Dc) as Void {
+        PanoramaGrid.render(dc, dc.getWidth(), dc.getHeight());
     }
 
     function renderAnimated(dc as Graphics.Dc, props as Dictionary) as Void {
@@ -97,7 +101,10 @@ module PanoramaMoonPathStories {
     }
 
     function renderStatic(dc as Graphics.Dc, props as Dictionary) as Void {
-        drawMoonPath(dc, props, props[:pulsePhase] as Float);
+        var rawPulse = props.get(:pulsePhase);
+        var pulsePhase =
+            rawPulse instanceof Lang.Float ? rawPulse as Float : 0.0f;
+        drawMoonPath(dc, props, pulsePhase);
     }
 
     function drawMoonPath(
@@ -107,12 +114,12 @@ module PanoramaMoonPathStories {
     ) as Void {
         var w = dc.getWidth();
         var h = dc.getHeight();
-        var heading = props[:heading] as Float;
+        var rawHeading = props.get(:heading);
+        var heading =
+            rawHeading instanceof Lang.Float ? rawHeading as Float : 180.0f;
         var fraction = props[:fraction] as Float;
         var phase = props[:phase] as Float;
         var activeIndex = props[:activeIndex] as Number;
-
-        PanoramaGrid.render(dc, w, h);
 
         var paths = createMockPaths(activeIndex);
         PanoramaMoonPath.render(

@@ -1,13 +1,15 @@
 import Toybox.Graphics;
 import Toybox.Lang;
 import Features.Details.Components.DetailsRow;
+import Features.Details.Components.DetailsSeparators;
 import Shared.Icons;
 
 (:story)
 module DetailsRowStories {
     function getMeta() as Dictionary {
         return {
-            :title => "Features/Details/Components/DetailsRow"
+            :title => "Features/Details/Components/DetailsRow",
+            :beforeRender => new Method(DetailsRowStories, :drawRowBackdrop)
         };
     }
 
@@ -18,7 +20,6 @@ module DetailsRowStories {
                     :name => "Sunrise",
                     :render => new Method(DetailsRowStories, :renderRow),
                     :props => {
-                        :yRatio => 0.5f,
                         :label => "SUNRISE",
                         :value => "05:42",
                         :accentColor => Graphics.COLOR_YELLOW,
@@ -29,7 +30,6 @@ module DetailsRowStories {
                     :name => "Sunset",
                     :render => new Method(DetailsRowStories, :renderRow),
                     :props => {
-                        :yRatio => 0.5f,
                         :label => "SUNSET",
                         :value => "18:24",
                         :accentColor => Graphics.COLOR_PURPLE,
@@ -40,7 +40,6 @@ module DetailsRowStories {
                     :name => "Heading (Elevation)",
                     :render => new Method(DetailsRowStories, :renderRow),
                     :props => {
-                        :yRatio => 0.5f,
                         :label => "HEADING",
                         :value => "142° / 12.5°",
                         :accentColor => Graphics.COLOR_GREEN,
@@ -51,7 +50,6 @@ module DetailsRowStories {
                     :name => "Moonrise",
                     :render => new Method(DetailsRowStories, :renderRow),
                     :props => {
-                        :yRatio => 0.5f,
                         :label => "MOONRISE",
                         :value => "21:08",
                         :accentColor => Graphics.COLOR_WHITE,
@@ -62,7 +60,6 @@ module DetailsRowStories {
                     :name => "Long Value Overflow Check",
                     :render => new Method(DetailsRowStories, :renderRow),
                     :props => {
-                        :yRatio => 0.5f,
                         :label => "HEADING",
                         :value => "359° NNW (+18.5°)",
                         :accentColor => Graphics.COLOR_GREEN,
@@ -73,10 +70,18 @@ module DetailsRowStories {
         );
     }
 
+    function drawRowBackdrop(dc as Graphics.Dc) as Void {
+        DetailsSeparators.render(dc, dc.getWidth(), dc.getHeight(), 3);
+    }
+
     function renderRow(dc as Graphics.Dc, props as Dictionary) as Void {
         var w = dc.getWidth();
         var h = dc.getHeight();
-        var centerY = (h * (props[:yRatio] as Float)).toNumber();
+        var rawYRatio = props.get(:yRatio);
+        var yRatio =
+            rawYRatio instanceof Lang.Float ? rawYRatio as Float : 0.5f;
+
+        var centerY = (h * yRatio).toNumber();
         var layoutCtx = [
             w,
             Graphics.FONT_XTINY,
