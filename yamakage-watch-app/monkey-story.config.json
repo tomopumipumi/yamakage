@@ -11,7 +11,8 @@
     "capture": {
         "devices": [
             "edge1030",
-            "fenix947mm"
+            "fenix947mm",
+            "fr265"
         ],
         "settleMs": 250,
         "delayMs": 900
