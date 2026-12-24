@@ -1,4 +1,5 @@
 {
+    "$schema": "[https://unpkg.com/monkey-story/monkey-story.schema.json](https://unpkg.com/monkey-story/monkey-story.schema.json)",
     "stories": [
         "source/**/*.stories.mc"
     ],
