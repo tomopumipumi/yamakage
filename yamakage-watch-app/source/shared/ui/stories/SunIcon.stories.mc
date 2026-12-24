@@ -15,21 +15,21 @@ module SunIconStories {
             [
                 {
                     :name => "Default (Center)",
-                    :render => new Method(SunIconStories, :renderDefault)
+                    :render => new Method(SunIconStories, :renderSun)
                 },
                 {
                     :name => "With Crosshair Guide",
-                    :render => new Method(SunIconStories, :renderWithGuide)
+                    :beforeRender => new Method(
+                        SunIconStories,
+                        :drawCrosshairGuide
+                    ),
+                    :render => new Method(SunIconStories, :renderSun)
                 }
             ] as Array<Dictionary>
         );
     }
 
-    function renderDefault(dc as Graphics.Dc) as Void {
-        SunIcon.render(dc, dc.getWidth() / 2, dc.getHeight() / 2);
-    }
-
-    function renderWithGuide(dc as Graphics.Dc) as Void {
+    function drawCrosshairGuide(dc as Graphics.Dc) as Void {
         var cx = dc.getWidth() / 2;
         var cy = dc.getHeight() / 2;
 
@@ -37,7 +37,9 @@ module SunIconStories {
         dc.drawCircle(cx, cy, 12);
         dc.drawLine(cx - 20, cy, cx + 20, cy);
         dc.drawLine(cx, cy - 20, cx, cy + 20);
+    }
 
-        SunIcon.render(dc, cx, cy);
+    function renderSun(dc as Graphics.Dc) as Void {
+        SunIcon.render(dc, dc.getWidth() / 2, dc.getHeight() / 2);
     }
 }

@@ -14,7 +14,10 @@ module PanoramaRenderStories {
 
     function getMeta() as Dictionary {
         return {
-            :title => "Features/Panorama/PanoramaRender"
+            :title => "Features/Panorama/PanoramaRender",
+            :capture => {
+                :settleMs => 500
+            }
         };
     }
 
@@ -33,11 +36,8 @@ module PanoramaRenderStories {
                         :teardownAnimated
                     ),
                     :animate => 80,
-                    :props => {
-                        :hasData => true,
-                        :mode => TargetMode.SUN,
-                        :heading => 180.0f
-                    }
+                    :capture => { :skip => true },
+                    :props => { :mode => TargetMode.SUN }
                 },
                 {
                     :name => "Moon - Animated Pulse (South 180°)",
@@ -51,10 +51,9 @@ module PanoramaRenderStories {
                         :teardownAnimated
                     ),
                     :animate => 80,
+                    :capture => { :skip => true },
                     :props => {
-                        :hasData => true,
                         :mode => TargetMode.MOON,
-                        :heading => 180.0f,
                         :fraction => 0.85f,
                         :phase => 0.42f
                     }
@@ -63,8 +62,6 @@ module PanoramaRenderStories {
                     :name => "Sun - Facing East (Sunrise)",
                     :render => new Method(PanoramaRenderStories, :renderStatic),
                     :props => {
-                        :hasData => true,
-                        :mode => TargetMode.SUN,
                         :heading => 90.0f,
                         :pulsePhase => 0.35f
                     }
@@ -72,20 +69,13 @@ module PanoramaRenderStories {
                 {
                     :name => "Sun - Facing South (Midday)",
                     :render => new Method(PanoramaRenderStories, :renderStatic),
-                    :props => {
-                        :hasData => true,
-                        :mode => TargetMode.SUN,
-                        :heading => 180.0f,
-                        :pulsePhase => 0.5f
-                    }
+                    :props => { :pulsePhase => 0.5f }
                 },
                 {
                     :name => "Moon - Full Moon (South)",
                     :render => new Method(PanoramaRenderStories, :renderStatic),
                     :props => {
-                        :hasData => true,
                         :mode => TargetMode.MOON,
-                        :heading => 180.0f,
                         :fraction => 1.0f,
                         :phase => 0.5f,
                         :pulsePhase => 0.4f
@@ -94,12 +84,8 @@ module PanoramaRenderStories {
                 {
                     :name => "No Data (Background Only)",
                     :render => new Method(PanoramaRenderStories, :renderStatic),
-                    :props => {
-                        :hasData => false,
-                        :mode => TargetMode.SUN,
-                        :heading => 180.0f,
-                        :pulsePhase => 0.0f
-                    }
+                    :capture => { :settleMs => 250 },
+                    :props => { :hasData => false }
                 }
             ] as Array<Dictionary>
         );
@@ -145,10 +131,13 @@ module PanoramaRenderStories {
     function renderStatic(dc as Graphics.Dc, props as Dictionary) as Void {
         var w = dc.getWidth();
         var h = dc.getHeight();
+        var rawPulse = props.get(:pulsePhase);
+        var pulsePhase =
+            rawPulse instanceof Lang.Float ? rawPulse as Float : 0.0f;
         var renderProps = buildPanoramaProps(
             dc,
             props,
-            props[:pulsePhase] as Float,
+            pulsePhase,
             createMockCloudBuffer(w, h),
             createMockStarBuffer(w, h)
         );
@@ -165,8 +154,15 @@ module PanoramaRenderStories {
         var w = dc.getWidth();
         var h = dc.getHeight();
         var cx = w / 2;
-        var mode = props[:mode] as Number;
-        var hasData = props[:hasData] as Boolean;
+        var rawMode = props.get(:mode);
+        var mode =
+            rawMode instanceof Lang.Number ? rawMode as Number : TargetMode.SUN;
+        var rawHasData = props.get(:hasData);
+        var hasData =
+            rawHasData instanceof Lang.Boolean ? rawHasData as Boolean : true;
+        var rawHeading = props.get(:heading);
+        var heading =
+            rawHeading instanceof Lang.Float ? rawHeading as Float : 180.0f;
 
         var indices =
             [
@@ -203,8 +199,7 @@ module PanoramaRenderStories {
         arr[PanoramaProps.HAS_DATA] = hasData;
 
         if (hasData) {
-            // iconFont は実プロジェクトのカスタムフォント (WatchUi.loadResource(Rez.Fonts.xxx)) に差し替えてください
-            arr[PanoramaProps.HEADING] = props[:heading] as Float;
+            arr[PanoramaProps.HEADING] = heading;
             arr[PanoramaProps.PATHS] = createMockPaths();
             arr[PanoramaProps.PULSE_PHASE] = pulsePhase;
             arr[PanoramaProps.ICON_FONT] = Graphics.FONT_MEDIUM;

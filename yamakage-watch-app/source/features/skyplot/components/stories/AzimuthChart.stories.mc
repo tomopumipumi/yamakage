@@ -7,9 +7,13 @@ import Features.SkyPlot.Components.SkyPlotGrid;
 
 (:story)
 module AzimuthChartStories {
+    const RADIUS_RATIO = 0.36f;
+    const STEP_DEG = 10;
+
     function getMeta() as Dictionary {
         return {
-            :title => "Features/SkyPlot/Components/AzimuthChart"
+            :title => "Features/SkyPlot/Components/AzimuthChart",
+            :beforeRender => new Method(AzimuthChartStories, :drawGridBackdrop)
         };
     }
 
@@ -19,62 +23,50 @@ module AzimuthChartStories {
                 {
                     :name => "Typical Mountain Horizon",
                     :render => new Method(AzimuthChartStories, :renderChart),
-                    :props => {
-                        :preset => :typical,
-                        :showGrid => true
-                    }
+                    :props => :typical
                 },
                 {
                     :name => "Deep Valley (High Elevation Mask)",
                     :render => new Method(AzimuthChartStories, :renderChart),
-                    :props => {
-                        :preset => :valley,
-                        :showGrid => true
-                    }
+                    :props => :valley
                 },
                 {
                     :name => "Open Summit (Low Horizon)",
                     :render => new Method(AzimuthChartStories, :renderChart),
-                    :props => {
-                        :preset => :summit,
-                        :showGrid => true
-                    }
+                    :props => :summit
                 },
                 {
                     :name => "Chart Only (No Grid)",
+                    :beforeRender => null,
                     :render => new Method(AzimuthChartStories, :renderChart),
-                    :props => {
-                        :preset => :typical,
-                        :showGrid => false
-                    }
+                    :props => :typical
                 },
                 {
                     :name => "Empty Profiles (No Draw)",
                     :render => new Method(AzimuthChartStories, :renderChart),
-                    :props => {
-                        :preset => :empty,
-                        :showGrid => true
-                    }
+                    :props => :empty
                 }
             ] as Array<Dictionary>
         );
     }
 
-    function renderChart(dc as Graphics.Dc, props as Dictionary) as Void {
+    function drawGridBackdrop(dc as Graphics.Dc) as Void {
         var w = dc.getWidth();
         var h = dc.getHeight();
-        var cx = w / 2;
-        var cy = h / 2;
         var minDim = w < h ? w : h;
-        var radius = (minDim * 0.36f).toFloat();
-        var stepDeg = 10;
+        var radius = (minDim * RADIUS_RATIO).toFloat();
 
-        if (props[:showGrid] as Boolean) {
-            SkyPlotGrid.render(dc, cx, cy, radius, Graphics.FONT_XTINY);
-        }
+        SkyPlotGrid.render(dc, w / 2, h / 2, radius, Graphics.FONT_XTINY);
+    }
 
-        var profiles = createProfiles(props[:preset] as Symbol, stepDeg);
-        AzimuthChart.render(dc, profiles, stepDeg, cx, cy, radius);
+    function renderChart(dc as Graphics.Dc, preset as Symbol) as Void {
+        var w = dc.getWidth();
+        var h = dc.getHeight();
+        var minDim = w < h ? w : h;
+        var radius = (minDim * RADIUS_RATIO).toFloat();
+
+        var profiles = createProfiles(preset, STEP_DEG);
+        AzimuthChart.render(dc, profiles, STEP_DEG, w / 2, h / 2, radius);
     }
 
     function createProfiles(

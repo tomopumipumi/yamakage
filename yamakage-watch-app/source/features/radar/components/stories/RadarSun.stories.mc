@@ -7,9 +7,12 @@ import Hal.DateTime;
 
 (:story)
 module RadarSunStories {
+    const RADIUS_RATIO = 0.36f;
+
     function getMeta() as Dictionary {
         return {
-            :title => "Features/Radar/Components/RadarSun"
+            :title => "Features/Radar/Components/RadarSun",
+            :beforeRender => new Method(RadarSunStories, :drawGridBackdrop)
         };
     }
 
@@ -21,8 +24,7 @@ module RadarSunStories {
                     :render => new Method(RadarSunStories, :renderSun),
                     :props => {
                         :azimuth => 90.0f,
-                        :altitude => 18.0f,
-                        :empty => false
+                        :altitude => 18.0f
                     }
                 },
                 {
@@ -30,8 +32,7 @@ module RadarSunStories {
                     :render => new Method(RadarSunStories, :renderSun),
                     :props => {
                         :azimuth => 180.0f,
-                        :altitude => 52.0f,
-                        :empty => false
+                        :altitude => 52.0f
                     }
                 },
                 {
@@ -39,8 +40,7 @@ module RadarSunStories {
                     :render => new Method(RadarSunStories, :renderSun),
                     :props => {
                         :azimuth => 270.0f,
-                        :altitude => 12.0f,
-                        :empty => false
+                        :altitude => 12.0f
                     }
                 },
                 {
@@ -48,41 +48,45 @@ module RadarSunStories {
                     :render => new Method(RadarSunStories, :renderSun),
                     :props => {
                         :azimuth => 300.0f,
-                        :altitude => -8.0f,
-                        :empty => false
+                        :altitude => -8.0f
                     }
                 },
                 {
                     :name => "Empty Paths (No Draw)",
                     :render => new Method(RadarSunStories, :renderSun),
-                    :props => {
-                        :azimuth => 0.0f,
-                        :altitude => 0.0f,
-                        :empty => true
-                    }
+                    :props => { :empty => true }
                 }
             ] as Array<Dictionary>
         );
     }
 
+    function drawGridBackdrop(dc as Graphics.Dc) as Void {
+        var w = dc.getWidth();
+        var h = dc.getHeight();
+        var minDim = w < h ? w : h;
+        var radius = (minDim * RADIUS_RATIO).toFloat();
+
+        RadarGrid.render(dc, w / 2, h / 2, radius, Graphics.FONT_XTINY);
+    }
+
     function renderSun(dc as Graphics.Dc, props as Dictionary) as Void {
         var w = dc.getWidth();
         var h = dc.getHeight();
-        var cx = w / 2;
-        var cy = h / 2;
         var minDim = w < h ? w : h;
-        var radius = (minDim * 0.36f).toFloat();
+        var radius = (minDim * RADIUS_RATIO).toFloat();
 
-        RadarGrid.render(dc, cx, cy, radius, Graphics.FONT_XTINY);
+        var rawEmpty = props.get(:empty);
+        var isEmpty =
+            rawEmpty instanceof Lang.Boolean ? rawEmpty as Boolean : false;
 
-        var paths = (props[:empty] as Boolean)
+        var paths = isEmpty
             ? ([] as Array<ApiSchema.PathPointTuple>) as ApiSchema.PathArray
             : createMockPaths(
                   props[:azimuth] as Float,
                   props[:altitude] as Float
               );
 
-        RadarSun.render(dc, paths, cx, cy, radius);
+        RadarSun.render(dc, paths, w / 2, h / 2, radius);
     }
 
     function createMockPaths(

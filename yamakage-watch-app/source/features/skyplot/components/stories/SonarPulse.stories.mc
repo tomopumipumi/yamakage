@@ -5,6 +5,8 @@ import Feature.SkyPlot.Components.SonarPulse;
 
 (:story)
 module SkyPlotSonarPulseStories {
+    const SPEED_RAD_PER_SEC = 3.5f;
+
     var _animStartMs as Number = 0;
 
     function getMeta() as Dictionary {
@@ -27,10 +29,8 @@ module SkyPlotSonarPulseStories {
                         :renderAnimated
                     ),
                     :animate => 80,
-                    :props => {
-                        :color => Graphics.COLOR_YELLOW,
-                        :speedRadPerSec => 3.5f
-                    }
+                    :capture => { :skip => true },
+                    :props => Graphics.COLOR_YELLOW
                 },
                 {
                     :name => "Animated - Moon (Light Gray)",
@@ -43,10 +43,8 @@ module SkyPlotSonarPulseStories {
                         :renderAnimated
                     ),
                     :animate => 80,
-                    :props => {
-                        :color => Graphics.COLOR_LT_GRAY,
-                        :speedRadPerSec => 3.5f
-                    }
+                    :capture => { :skip => true },
+                    :props => Graphics.COLOR_LT_GRAY
                 },
                 {
                     :name => "Static - Expanded (r=14)",
@@ -78,34 +76,30 @@ module SkyPlotSonarPulseStories {
         _animStartMs = System.getTimer();
     }
 
-    function renderAnimated(dc as Graphics.Dc, props as Dictionary) as Void {
-        var cx = dc.getWidth() / 2;
-        var cy = dc.getHeight() / 2;
-        var speedRadPerSec = props[:speedRadPerSec] as Float;
-
+    function renderAnimated(
+        dc as Graphics.Dc,
+        color as Graphics.ColorType
+    ) as Void {
         var elapsed = System.getTimer() - _animStartMs;
         if (elapsed < 0) {
             elapsed = 0;
         }
-        var pulsePhase = (elapsed.toFloat() / 1000.0f) * speedRadPerSec;
+        var pulsePhase = (elapsed.toFloat() / 1000.0f) * SPEED_RAD_PER_SEC;
 
         SonarPulse.render(
             dc,
-            cx,
-            cy,
+            dc.getWidth() / 2,
+            dc.getHeight() / 2,
             pulsePhase,
-            props[:color] as Graphics.ColorType
+            color
         );
     }
 
     function renderStatic(dc as Graphics.Dc, props as Dictionary) as Void {
-        var cx = dc.getWidth() / 2;
-        var cy = dc.getHeight() / 2;
-
         SonarPulse.render(
             dc,
-            cx,
-            cy,
+            dc.getWidth() / 2,
+            dc.getHeight() / 2,
             props[:pulsePhase] as Float,
             props[:color] as Graphics.ColorType
         );

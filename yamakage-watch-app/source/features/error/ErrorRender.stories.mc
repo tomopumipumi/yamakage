@@ -9,7 +9,10 @@ module ErrorRenderStories {
 
     function getMeta() as Dictionary {
         return {
-            :title => "Features/Error/ErrorRender"
+            :title => "Features/Error/ErrorRender",
+            :capture => {
+                :settleMs => 400
+            }
         };
     }
 
@@ -21,10 +24,8 @@ module ErrorRenderStories {
                     :setup => new Method(ErrorRenderStories, :setupAnimated),
                     :render => new Method(ErrorRenderStories, :renderAnimated),
                     :animate => 80,
-                    :props => {
-                        :errMsg => "Network Error",
-                        :speedRadPerSec => 3.5f
-                    }
+                    :capture => { :skip => true },
+                    :props => { :errMsg => "Network Error" }
                 },
                 {
                     :name => "Network Error (Peak Pulse)",
@@ -37,26 +38,17 @@ module ErrorRenderStories {
                 {
                     :name => "GPS Timeout",
                     :render => new Method(ErrorRenderStories, :renderStatic),
-                    :props => {
-                        :errMsg => "GPS Timeout",
-                        :pulse => 0.0f
-                    }
+                    :props => { :errMsg => "GPS Timeout" }
                 },
                 {
                     :name => "Multiline Message",
                     :render => new Method(ErrorRenderStories, :renderStatic),
-                    :props => {
-                        :errMsg => "Server Error\nPlease try again",
-                        :pulse => 0.0f
-                    }
+                    :props => { :errMsg => "Server Error\nPlease try again" }
                 },
                 {
                     :name => "Long Message (Overflow Check)",
                     :render => new Method(ErrorRenderStories, :renderStatic),
-                    :props => {
-                        :errMsg => "Failed to fetch terrain data",
-                        :pulse => 0.0f
-                    }
+                    :props => { :errMsg => "Failed to fetch terrain data" }
                 }
             ] as Array<Dictionary>
         );
@@ -67,7 +59,9 @@ module ErrorRenderStories {
     }
 
     function renderAnimated(dc as Graphics.Dc, props as Dictionary) as Void {
-        var speedRadPerSec = props[:speedRadPerSec] as Float;
+        var rawSpeed = props.get(:speedRadPerSec);
+        var speedRadPerSec =
+            rawSpeed instanceof Lang.Float ? rawSpeed as Float : 3.5f;
         var elapsed = System.getTimer() - _animStartMs;
         if (elapsed < 0) {
             elapsed = 0;
@@ -79,11 +73,9 @@ module ErrorRenderStories {
     }
 
     function renderStatic(dc as Graphics.Dc, props as Dictionary) as Void {
-        var renderProps = buildErrorProps(
-            dc,
-            props[:errMsg] as String,
-            props[:pulse] as Float
-        );
+        var rawPulse = props.get(:pulse);
+        var pulse = rawPulse instanceof Lang.Float ? rawPulse as Float : 0.0f;
+        var renderProps = buildErrorProps(dc, props[:errMsg] as String, pulse);
         ErrorRender.render(dc, renderProps);
     }
 

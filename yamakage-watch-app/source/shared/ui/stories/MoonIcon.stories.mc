@@ -5,6 +5,8 @@ import Shared.Ui.MoonIcon;
 
 (:story)
 module MoonIconStories {
+    const DEFAULT_RADIUS = 36;
+
     var _animStartMs as Number = 0;
 
     function getMeta() as Dictionary {
@@ -21,17 +23,14 @@ module MoonIconStories {
                     :setup => new Method(MoonIconStories, :setupAnimated),
                     :render => new Method(MoonIconStories, :renderAnimated),
                     :animate => 100,
-                    :props => {
-                        :radius => 36
-                    }
+                    :capture => { :skip => true }
                 },
                 {
                     :name => "New Moon (0%)",
                     :render => new Method(MoonIconStories, :renderStatic),
                     :props => {
                         :fraction => 0.0f,
-                        :phase => 0.0f,
-                        :radius => 36
+                        :phase => 0.0f
                     }
                 },
                 {
@@ -39,8 +38,7 @@ module MoonIconStories {
                     :render => new Method(MoonIconStories, :renderStatic),
                     :props => {
                         :fraction => 0.25f,
-                        :phase => 0.16f,
-                        :radius => 36
+                        :phase => 0.16f
                     }
                 },
                 {
@@ -48,8 +46,7 @@ module MoonIconStories {
                     :render => new Method(MoonIconStories, :renderStatic),
                     :props => {
                         :fraction => 0.5f,
-                        :phase => 0.25f,
-                        :radius => 36
+                        :phase => 0.25f
                     }
                 },
                 {
@@ -57,8 +54,7 @@ module MoonIconStories {
                     :render => new Method(MoonIconStories, :renderStatic),
                     :props => {
                         :fraction => 1.0f,
-                        :phase => 0.5f,
-                        :radius => 36
+                        :phase => 0.5f
                     }
                 },
                 {
@@ -66,8 +62,7 @@ module MoonIconStories {
                     :render => new Method(MoonIconStories, :renderStatic),
                     :props => {
                         :fraction => 0.5f,
-                        :phase => 0.75f,
-                        :radius => 36
+                        :phase => 0.75f
                     }
                 },
                 {
@@ -87,7 +82,7 @@ module MoonIconStories {
         _animStartMs = System.getTimer();
     }
 
-    function renderAnimated(dc as Graphics.Dc, props as Dictionary) as Void {
+    function renderAnimated(dc as Graphics.Dc) as Void {
         var elapsed = System.getTimer() - _animStartMs;
         if (elapsed < 0) {
             elapsed = 0;
@@ -101,18 +96,24 @@ module MoonIconStories {
             dc.getHeight() / 2,
             fraction,
             phase,
-            props[:radius] as Number
+            DEFAULT_RADIUS
         );
     }
 
     function renderStatic(dc as Graphics.Dc, props as Dictionary) as Void {
+        var rawRadius = props.get(:radius);
+        var radius =
+            rawRadius instanceof Lang.Number
+                ? rawRadius as Number
+                : DEFAULT_RADIUS;
+
         MoonIcon.render(
             dc,
             dc.getWidth() / 2,
             dc.getHeight() / 2,
             props[:fraction] as Float,
             props[:phase] as Float,
-            props[:radius] as Number
+            radius
         );
     }
 }

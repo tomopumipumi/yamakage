@@ -8,63 +8,71 @@ import Shared.Core.Consts.ToggleValues;
 module SettingsRenderStories {
     function getMeta() as Dictionary {
         return {
-            :title => "Features/Settings/SettingsRender"
+            :title => "Features/Settings/SettingsRender",
+            :capture => {
+                :settleMs => 400
+            }
         };
     }
 
     function getStories() as Array<Dictionary> {
-        return [
-            {
-                :name => "Cursor on Toggle (ON)",
-                :render => new Method(SettingsRenderStories, :renderSettings),
-                :props => {
-                    :cursor => 0,
-                    :preset => :default,
-                    :animOn => true,
-                    :unitIndex => 0
+        return (
+            [
+                {
+                    :name => "Cursor on Toggle (ON)",
+                    :render => new Method(
+                        SettingsRenderStories,
+                        :renderDefaultSettings
+                    )
+                },
+                {
+                    :name => "Cursor on ValueSelector",
+                    :render => new Method(
+                        SettingsRenderStories,
+                        :renderSettings
+                    ),
+                    :props => {
+                        :cursor => 1,
+                        :unitIndex => 1
+                    }
+                },
+                {
+                    :name => "Toggle OFF State",
+                    :render => new Method(
+                        SettingsRenderStories,
+                        :renderSettings
+                    ),
+                    :props => {
+                        :animOn => false,
+                        :unitIndex => 2
+                    }
+                },
+                {
+                    :name => "Long Labels & Values (Overflow Check)",
+                    :render => new Method(
+                        SettingsRenderStories,
+                        :renderSettings
+                    ),
+                    :props => {
+                        :cursor => 1,
+                        :preset => :long
+                    }
+                },
+                {
+                    :name => "Empty Settings",
+                    :render => new Method(
+                        SettingsRenderStories,
+                        :renderSettings
+                    ),
+                    :capture => { :settleMs => 250 },
+                    :props => { :preset => :empty }
                 }
-            },
-            {
-                :name => "Cursor on ValueSelector",
-                :render => new Method(SettingsRenderStories, :renderSettings),
-                :props => {
-                    :cursor => 1,
-                    :preset => :default,
-                    :animOn => true,
-                    :unitIndex => 1
-                }
-            },
-            {
-                :name => "Toggle OFF State",
-                :render => new Method(SettingsRenderStories, :renderSettings),
-                :props => {
-                    :cursor => 0,
-                    :preset => :default,
-                    :animOn => false,
-                    :unitIndex => 2
-                }
-            },
-            {
-                :name => "Long Labels & Values (Overflow Check)",
-                :render => new Method(SettingsRenderStories, :renderSettings),
-                :props => {
-                    :cursor => 1,
-                    :preset => :long,
-                    :animOn => true,
-                    :unitIndex => 0
-                }
-            },
-            {
-                :name => "Empty Settings",
-                :render => new Method(SettingsRenderStories, :renderSettings),
-                :props => {
-                    :cursor => 0,
-                    :preset => :empty,
-                    :animOn => false,
-                    :unitIndex => 0
-                }
-            }
-        ] as Array<Dictionary>;
+            ] as Array<Dictionary>
+        );
+    }
+
+    function renderDefaultSettings(dc as Graphics.Dc) as Void {
+        renderSettings(dc, ({}) as Dictionary);
     }
 
     function renderSettings(dc as Graphics.Dc, props as Dictionary) as Void {
@@ -84,9 +92,17 @@ module SettingsRenderStories {
         var settingsLabelY = (h * 0.14).toNumber();
         var startY = (h * 0.24).toNumber();
 
-        var preset = props[:preset] as Symbol;
-        var animOn = props[:animOn] as Boolean;
-        var unitIndex = props[:unitIndex] as Number;
+        var rawCursor = props.get(:cursor);
+        var cursor = rawCursor instanceof Lang.Number ? rawCursor as Number : 0;
+        var rawPreset = props.get(:preset);
+        var preset =
+            rawPreset instanceof Lang.Symbol ? rawPreset as Symbol : :standard;
+        var rawAnimOn = props.get(:animOn);
+        var animOn =
+            rawAnimOn instanceof Lang.Boolean ? rawAnimOn as Boolean : true;
+        var rawUnitIndex = props.get(:unitIndex);
+        var unitIndex =
+            rawUnitIndex instanceof Lang.Number ? rawUnitIndex as Number : 0;
 
         var settings = createMockSettings(preset);
         var cachedValues = {
@@ -120,7 +136,7 @@ module SettingsRenderStories {
         arr[SettingsProps.START_X] = startX;
         arr[SettingsProps.START_Y] = startY;
         arr[SettingsProps.SETTINGS_LABEL_Y] = settingsLabelY;
-        arr[SettingsProps.CURSOR] = props[:cursor] as Number;
+        arr[SettingsProps.CURSOR] = cursor;
         arr[SettingsProps.SETTINGS_ARRAY] = settings;
         arr[SettingsProps.CACHED_VALUES] = cachedValues;
 
@@ -133,45 +149,49 @@ module SettingsRenderStories {
         }
 
         if (preset == :long) {
-            return [
+            return (
+                [
+                    {
+                        SettingsConfig.ID => :anim,
+                        SettingsConfig.TYPE => SettingsConfig.TYPE_TOGGLE,
+                        SettingsConfig.LABEL => "Background Sparkle Animation"
+                    },
+                    {
+                        SettingsConfig.ID => :unit,
+                        SettingsConfig.TYPE => SettingsConfig.TYPE_SELECTOR,
+                        SettingsConfig.LABEL => "Elevation Display Format",
+                        SettingsConfig.OPTIONS => [
+                            { :label => "Degrees & Minutes" },
+                            { :label => "Decimal" }
+                        ] as Array<Dictionary>
+                    }
+                ] as Array<Dictionary>
+            );
+        }
+
+        return (
+            [
                 {
                     SettingsConfig.ID => :anim,
                     SettingsConfig.TYPE => SettingsConfig.TYPE_TOGGLE,
-                    SettingsConfig.LABEL => "Background Sparkle Animation"
+                    SettingsConfig.LABEL => "Animation"
                 },
                 {
                     SettingsConfig.ID => :unit,
                     SettingsConfig.TYPE => SettingsConfig.TYPE_SELECTOR,
-                    SettingsConfig.LABEL => "Elevation Display Format",
+                    SettingsConfig.LABEL => "Distance",
                     SettingsConfig.OPTIONS => [
-                        { :label => "Degrees & Minutes" },
-                        { :label => "Decimal" }
+                        { :label => "km" },
+                        { :label => "mi" },
+                        { :label => "nm" }
                     ] as Array<Dictionary>
+                },
+                {
+                    SettingsConfig.ID => :notify,
+                    SettingsConfig.TYPE => SettingsConfig.TYPE_TOGGLE,
+                    SettingsConfig.LABEL => "Alert"
                 }
-            ] as Array<Dictionary>;
-        }
-
-        return [
-            {
-                SettingsConfig.ID => :anim,
-                SettingsConfig.TYPE => SettingsConfig.TYPE_TOGGLE,
-                SettingsConfig.LABEL => "Animation"
-            },
-            {
-                SettingsConfig.ID => :unit,
-                SettingsConfig.TYPE => SettingsConfig.TYPE_SELECTOR,
-                SettingsConfig.LABEL => "Distance",
-                SettingsConfig.OPTIONS => [
-                    { :label => "km" },
-                    { :label => "mi" },
-                    { :label => "nm" }
-                ] as Array<Dictionary>
-            },
-            {
-                SettingsConfig.ID => :notify,
-                SettingsConfig.TYPE => SettingsConfig.TYPE_TOGGLE,
-                SettingsConfig.LABEL => "Alert"
-            }
-        ] as Array<Dictionary>;
+            ] as Array<Dictionary>
+        );
     }
 }

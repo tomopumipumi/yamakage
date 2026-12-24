@@ -18,61 +18,46 @@ module MainBackgroundStories {
                     :render => new Method(
                         MainBackgroundStories,
                         :renderBackground
-                    ),
-                    :props => {
-                        :skyColor => Graphics.COLOR_BLACK,
-                        :showGuides => false
-                    }
+                    )
                 },
                 {
                     :name => "Night Sky (Dark Blue)",
+                    :beforeRender => new Method(
+                        MainBackgroundStories,
+                        :drawNightSky
+                    ),
                     :render => new Method(
                         MainBackgroundStories,
                         :renderBackground
-                    ),
-                    :props => {
-                        :skyColor => 0x0b1528,
-                        :showGuides => false
-                    }
+                    )
                 },
                 {
                     :name => "With Height Ratio Guides",
+                    :beforeRender => new Method(
+                        MainBackgroundStories,
+                        :drawHeightGuides
+                    ),
                     :render => new Method(
                         MainBackgroundStories,
                         :renderBackground
-                    ),
-                    :props => {
-                        :skyColor => Graphics.COLOR_BLACK,
-                        :showGuides => true
-                    }
+                    )
                 }
             ] as Array<Dictionary>
         );
     }
 
-    function renderBackground(dc as Graphics.Dc, props as Dictionary) as Void {
-        var w = dc.getWidth();
-        var h = dc.getHeight();
-        var skyColor = props[:skyColor] as Graphics.ColorType;
-        var showGuides = props[:showGuides] as Boolean;
-
-        if (skyColor != Graphics.COLOR_BLACK) {
-            dc.setColor(skyColor, skyColor);
-            dc.clear();
-        }
-
-        MainBackground.render(dc, w, h);
-
-        if (showGuides) {
-            drawHeightGuides(dc, w, h);
-        }
+    function renderBackground(dc as Graphics.Dc) as Void {
+        MainBackground.render(dc, dc.getWidth(), dc.getHeight());
     }
 
-    function drawHeightGuides(
-        dc as Graphics.Dc,
-        w as Number,
-        h as Number
-    ) as Void {
+    function drawNightSky(dc as Graphics.Dc) as Void {
+        dc.setColor(0x0b1528, 0x0b1528);
+        dc.clear();
+    }
+
+    function drawHeightGuides(dc as Graphics.Dc) as Void {
+        var w = dc.getWidth();
+        var h = dc.getHeight();
         var ratios = [0.45f, 0.6f, 0.75f] as Array<Float>;
         var labels = ["45%", "60%", "75%"] as Array<String>;
 

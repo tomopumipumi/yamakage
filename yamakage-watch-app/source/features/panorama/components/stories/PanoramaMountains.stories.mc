@@ -7,7 +7,11 @@ import Features.Panorama.Components.PanoramaMountains;
 module PanoramaMountainsStories {
     function getMeta() as Dictionary {
         return {
-            :title => "Features/Panorama/Components/PanoramaMountains"
+            :title => "Features/Panorama/Components/PanoramaMountains",
+            :beforeRender => new Method(
+                PanoramaMountainsStories,
+                :drawGridBackdrop
+            )
         };
     }
 
@@ -43,11 +47,13 @@ module PanoramaMountainsStories {
         );
     }
 
+    function drawGridBackdrop(dc as Graphics.Dc) as Void {
+        PanoramaGrid.render(dc, dc.getWidth(), dc.getHeight());
+    }
+
     function renderTypical(dc as Graphics.Dc) as Void {
         var w = dc.getWidth();
         var h = dc.getHeight();
-        PanoramaGrid.render(dc, w, h);
-
         var points =
             [
                 [0, (h * 0.72).toNumber()],
@@ -65,8 +71,6 @@ module PanoramaMountainsStories {
     function renderAlpine(dc as Graphics.Dc) as Void {
         var w = dc.getWidth();
         var h = dc.getHeight();
-        PanoramaGrid.render(dc, w, h);
-
         var points =
             [
                 [0, (h * 0.78).toNumber()],
@@ -84,8 +88,6 @@ module PanoramaMountainsStories {
     function renderFlat(dc as Graphics.Dc) as Void {
         var w = dc.getWidth();
         var h = dc.getHeight();
-        PanoramaGrid.render(dc, w, h);
-
         var y = (h * 0.74).toNumber();
         var points =
             [
@@ -98,11 +100,7 @@ module PanoramaMountainsStories {
     }
 
     function renderEmpty(dc as Graphics.Dc) as Void {
-        var w = dc.getWidth();
-        var h = dc.getHeight();
-        PanoramaGrid.render(dc, w, h);
-
         var points = [] as Array<Array<Number> >;
-        PanoramaMountains.render(dc, points, h);
+        PanoramaMountains.render(dc, points, dc.getHeight());
     }
 }

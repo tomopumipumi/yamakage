@@ -14,7 +14,10 @@ module RadarRenderStories {
 
     function getMeta() as Dictionary {
         return {
-            :title => "Features/Radar/RadarRender"
+            :title => "Features/Radar/RadarRender",
+            :capture => {
+                :settleMs => 500
+            }
         };
     }
 
@@ -26,9 +29,8 @@ module RadarRenderStories {
                     :setup => new Method(RadarRenderStories, :setupAnimated),
                     :render => new Method(RadarRenderStories, :renderAnimated),
                     :animate => 80,
+                    :capture => { :skip => true },
                     :props => {
-                        :hasData => true,
-                        :mode => TargetMode.SUN,
                         :heading => 45.0f,
                         :targetAzimuth => 145.0f
                     }
@@ -38,8 +40,8 @@ module RadarRenderStories {
                     :setup => new Method(RadarRenderStories, :setupAnimated),
                     :render => new Method(RadarRenderStories, :renderAnimated),
                     :animate => 80,
+                    :capture => { :skip => true },
                     :props => {
-                        :hasData => true,
                         :mode => TargetMode.MOON,
                         :heading => 210.0f,
                         :targetAzimuth => 235.0f,
@@ -51,8 +53,6 @@ module RadarRenderStories {
                     :name => "Sun - Static (Heading 135°)",
                     :render => new Method(RadarRenderStories, :renderStatic),
                     :props => {
-                        :hasData => true,
-                        :mode => TargetMode.SUN,
                         :heading => 135.0f,
                         :targetAzimuth => 180.0f,
                         :sweepAngle => 1.8f
@@ -62,9 +62,7 @@ module RadarRenderStories {
                     :name => "Moon - Full Moon (No Heading)",
                     :render => new Method(RadarRenderStories, :renderStatic),
                     :props => {
-                        :hasData => true,
                         :mode => TargetMode.MOON,
-                        :heading => null,
                         :targetAzimuth => 120.0f,
                         :fraction => 1.0f,
                         :phase => 0.5f,
@@ -74,11 +72,8 @@ module RadarRenderStories {
                 {
                     :name => "No Data (Empty)",
                     :render => new Method(RadarRenderStories, :renderStatic),
-                    :props => {
-                        :hasData => false,
-                        :mode => TargetMode.SUN,
-                        :sweepAngle => 0.0f
-                    }
+                    :capture => { :settleMs => 250 },
+                    :props => { :hasData => false }
                 }
             ] as Array<Dictionary>
         );
@@ -101,11 +96,10 @@ module RadarRenderStories {
     }
 
     function renderStatic(dc as Graphics.Dc, props as Dictionary) as Void {
-        var renderProps = buildRadarProps(
-            dc,
-            props,
-            props[:sweepAngle] as Float
-        );
+        var rawSweep = props.get(:sweepAngle);
+        var sweepAngle =
+            rawSweep instanceof Lang.Float ? rawSweep as Float : 0.0f;
+        var renderProps = buildRadarProps(dc, props, sweepAngle);
         RadarRender.render(dc, renderProps);
     }
 
@@ -117,7 +111,9 @@ module RadarRenderStories {
         var w = dc.getWidth();
         var h = dc.getHeight();
         var minDim = w < h ? w : h;
-        var hasData = props[:hasData] as Boolean;
+        var rawHasData = props.get(:hasData);
+        var hasData =
+            rawHasData instanceof Lang.Boolean ? rawHasData as Boolean : true;
 
         var indices =
             [
@@ -151,7 +147,11 @@ module RadarRenderStories {
         arr[RadarProps.HAS_DATA] = hasData;
 
         if (hasData) {
-            var mode = props[:mode] as Number;
+            var rawMode = props.get(:mode);
+            var mode =
+                rawMode instanceof Lang.Number
+                    ? rawMode as Number
+                    : TargetMode.SUN;
             var stepDeg = 10;
             arr[RadarProps.CX] = w / 2;
             arr[RadarProps.CY] = h / 2;
@@ -165,7 +165,7 @@ module RadarRenderStories {
                 35.0f
             );
             arr[RadarProps.SWEEP_ANGLE] = sweepAngle;
-            arr[RadarProps.HEADING] = props[:heading] as Float?;
+            arr[RadarProps.HEADING] = props.get(:heading) as Float?;
 
             if (mode == TargetMode.MOON) {
                 arr[RadarProps.FRACTION] = props[:fraction] as Float;

@@ -5,6 +5,8 @@ import Shared.Ui.SonarPulse;
 
 (:story)
 module SonarPulseStories {
+    const SPEED_RAD_PER_SEC = 3.5f;
+
     var _animStartMs as Number = 0;
 
     function getMeta() as Dictionary {
@@ -21,20 +23,16 @@ module SonarPulseStories {
                     :setup => new Method(SonarPulseStories, :setupAnimated),
                     :render => new Method(SonarPulseStories, :renderAnimated),
                     :animate => 80,
-                    :props => {
-                        :color => Graphics.COLOR_YELLOW,
-                        :speedRadPerSec => 3.5f
-                    }
+                    :capture => { :skip => true },
+                    :props => Graphics.COLOR_YELLOW
                 },
                 {
                     :name => "Animated - Moon (Light Gray)",
                     :setup => new Method(SonarPulseStories, :setupAnimated),
                     :render => new Method(SonarPulseStories, :renderAnimated),
                     :animate => 80,
-                    :props => {
-                        :color => Graphics.COLOR_LT_GRAY,
-                        :speedRadPerSec => 3.5f
-                    }
+                    :capture => { :skip => true },
+                    :props => Graphics.COLOR_LT_GRAY
                 },
                 {
                     :name => "Static - Expanded (r=14)",
@@ -60,20 +58,22 @@ module SonarPulseStories {
         _animStartMs = System.getTimer();
     }
 
-    function renderAnimated(dc as Graphics.Dc, props as Dictionary) as Void {
+    function renderAnimated(
+        dc as Graphics.Dc,
+        color as Graphics.ColorType
+    ) as Void {
         var elapsed = System.getTimer() - _animStartMs;
         if (elapsed < 0) {
             elapsed = 0;
         }
-        var pulsePhase =
-            (elapsed.toFloat() / 1000.0f) * (props[:speedRadPerSec] as Float);
+        var pulsePhase = (elapsed.toFloat() / 1000.0f) * SPEED_RAD_PER_SEC;
 
         SonarPulse.render(
             dc,
             dc.getWidth() / 2,
             dc.getHeight() / 2,
             pulsePhase,
-            props[:color] as Graphics.ColorType
+            color
         );
     }
 

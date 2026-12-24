@@ -8,11 +8,14 @@ import Hal.DateTime;
 
 (:story)
 module SunPathChartStories {
+    const RADIUS_RATIO = 0.36f;
+
     var _animStartMs as Number = 0;
 
     function getMeta() as Dictionary {
         return {
-            :title => "Features/SkyPlot/Components/SunPathChart"
+            :title => "Features/SkyPlot/Components/SunPathChart",
+            :beforeRender => new Method(SunPathChartStories, :drawGridBackdrop)
         };
     }
 
@@ -24,18 +27,15 @@ module SunPathChartStories {
                     :setup => new Method(SunPathChartStories, :setupAnimated),
                     :render => new Method(SunPathChartStories, :renderAnimated),
                     :animate => 80,
-                    :props => {
-                        :activeIndex => 4,
-                        :empty => false
-                    }
+                    :capture => { :skip => true },
+                    :props => { :activeIndex => 4 }
                 },
                 {
                     :name => "Midday Peak (Static)",
                     :render => new Method(SunPathChartStories, :renderStatic),
                     :props => {
                         :pulsePhase => 1.5708f,
-                        :activeIndex => 4,
-                        :empty => false
+                        :activeIndex => 4
                     }
                 },
                 {
@@ -43,27 +43,18 @@ module SunPathChartStories {
                     :render => new Method(SunPathChartStories, :renderStatic),
                     :props => {
                         :pulsePhase => 0.8f,
-                        :activeIndex => 2,
-                        :empty => false
+                        :activeIndex => 2
                     }
                 },
                 {
                     :name => "Below Horizon (Path Only)",
                     :render => new Method(SunPathChartStories, :renderStatic),
-                    :props => {
-                        :pulsePhase => 0.0f,
-                        :activeIndex => 0,
-                        :empty => false
-                    }
+                    :props => { :activeIndex => 0 }
                 },
                 {
                     :name => "Empty Paths (No Draw)",
                     :render => new Method(SunPathChartStories, :renderStatic),
-                    :props => {
-                        :pulsePhase => 0.0f,
-                        :activeIndex => 0,
-                        :empty => true
-                    }
+                    :props => { :empty => true }
                 }
             ] as Array<Dictionary>
         );
@@ -71,6 +62,15 @@ module SunPathChartStories {
 
     function setupAnimated() as Void {
         _animStartMs = System.getTimer();
+    }
+
+    function drawGridBackdrop(dc as Graphics.Dc) as Void {
+        var w = dc.getWidth();
+        var h = dc.getHeight();
+        var minDim = w < h ? w : h;
+        var radius = (minDim * RADIUS_RATIO).toFloat();
+
+        SkyPlotGrid.render(dc, w / 2, h / 2, radius, Graphics.FONT_XTINY);
     }
 
     function renderAnimated(dc as Graphics.Dc, props as Dictionary) as Void {
@@ -83,7 +83,10 @@ module SunPathChartStories {
     }
 
     function renderStatic(dc as Graphics.Dc, props as Dictionary) as Void {
-        drawChart(dc, props, props[:pulsePhase] as Float);
+        var rawPulse = props.get(:pulsePhase);
+        var pulsePhase =
+            rawPulse instanceof Lang.Float ? rawPulse as Float : 0.0f;
+        drawChart(dc, props, pulsePhase);
     }
 
     function drawChart(
@@ -93,18 +96,23 @@ module SunPathChartStories {
     ) as Void {
         var w = dc.getWidth();
         var h = dc.getHeight();
-        var cx = w / 2;
-        var cy = h / 2;
         var minDim = w < h ? w : h;
-        var radius = (minDim * 0.36f).toFloat();
+        var radius = (minDim * RADIUS_RATIO).toFloat();
 
-        SkyPlotGrid.render(dc, cx, cy, radius, Graphics.FONT_XTINY);
+        var rawEmpty = props.get(:empty);
+        var isEmpty =
+            rawEmpty instanceof Lang.Boolean ? rawEmpty as Boolean : false;
+        var rawActiveIndex = props.get(:activeIndex);
+        var activeIndex =
+            rawActiveIndex instanceof Lang.Number
+                ? rawActiveIndex as Number
+                : 0;
 
-        var paths = (props[:empty] as Boolean)
+        var paths = isEmpty
             ? ([] as Array<ApiSchema.PathPointTuple>) as ApiSchema.PathArray
-            : createMockPaths(props[:activeIndex] as Number);
+            : createMockPaths(activeIndex);
 
-        SunPathChart.render(dc, paths, cx, cy, radius, pulsePhase);
+        SunPathChart.render(dc, paths, w / 2, h / 2, radius, pulsePhase);
     }
 
     function createMockPaths(activeIndex as Number) as ApiSchema.PathArray {

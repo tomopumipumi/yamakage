@@ -41,7 +41,8 @@ module BackgroundAnimationStories {
                         BackgroundAnimationStories,
                         :renderStarsAnimated
                     ),
-                    :animate => 100
+                    :animate => 100,
+                    :capture => { :skip => true }
                 }
             ] as Array<Dictionary>
         );

@@ -16,10 +16,7 @@ module TextLabelStories {
                 {
                     :name => "Medium (Default)",
                     :render => new Method(TextLabelStories, :renderLabel),
-                    :props => {
-                        :text => "YAMAKAGE",
-                        :font => Graphics.FONT_MEDIUM
-                    }
+                    :props => { :text => "YAMAKAGE" }
                 },
                 {
                     :name => "Small",
@@ -42,12 +39,16 @@ module TextLabelStories {
     }
 
     function renderLabel(dc as Graphics.Dc, props as Dictionary) as Void {
+        var font = props.hasKey(:font)
+            ? props.get(:font) as Graphics.FontType
+            : Graphics.FONT_MEDIUM;
+
         TextLabel.render(
             dc,
             props[:text] as String,
             dc.getWidth() / 2,
             dc.getHeight() / 2,
-            props[:font] as Graphics.FontType
+            font
         );
     }
 }

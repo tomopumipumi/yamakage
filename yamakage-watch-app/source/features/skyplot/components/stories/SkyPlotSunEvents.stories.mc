@@ -6,9 +6,15 @@ import Features.SkyPlot.Components.SkyPlotSunEvents;
 
 (:story)
 module SkyPlotSunEventsStories {
+    const RADIUS_RATIO = 0.36f;
+
     function getMeta() as Dictionary {
         return {
-            :title => "Features/SkyPlot/Components/SkyPlotSunEvents"
+            :title => "Features/SkyPlot/Components/SkyPlotSunEvents",
+            :beforeRender => new Method(
+                SkyPlotSunEventsStories,
+                :drawGridBackdrop
+            )
         };
     }
 
@@ -23,8 +29,7 @@ module SkyPlotSunEventsStories {
                     ),
                     :props => {
                         :riseAz => 90.0f,
-                        :setAz => 270.0f,
-                        :hasEvents => true
+                        :setAz => 270.0f
                     }
                 },
                 {
@@ -35,8 +40,7 @@ module SkyPlotSunEventsStories {
                     ),
                     :props => {
                         :riseAz => 60.0f,
-                        :setAz => 300.0f,
-                        :hasEvents => true
+                        :setAz => 300.0f
                     }
                 },
                 {
@@ -47,8 +51,7 @@ module SkyPlotSunEventsStories {
                     ),
                     :props => {
                         :riseAz => 120.0f,
-                        :setAz => 240.0f,
-                        :hasEvents => true
+                        :setAz => 240.0f
                     }
                 },
                 {
@@ -67,26 +70,36 @@ module SkyPlotSunEventsStories {
         );
     }
 
+    function drawGridBackdrop(dc as Graphics.Dc) as Void {
+        var w = dc.getWidth();
+        var h = dc.getHeight();
+        var minDim = w < h ? w : h;
+        var radius = (minDim * RADIUS_RATIO).toFloat();
+
+        SkyPlotGrid.render(dc, w / 2, h / 2, radius, Graphics.FONT_XTINY);
+    }
+
     function renderEvents(dc as Graphics.Dc, props as Dictionary) as Void {
         var w = dc.getWidth();
         var h = dc.getHeight();
-        var cx = w / 2;
-        var cy = h / 2;
         var minDim = w < h ? w : h;
-        var radius = (minDim * 0.36f).toFloat();
-
-        SkyPlotGrid.render(dc, cx, cy, radius, Graphics.FONT_XTINY);
+        var radius = (minDim * RADIUS_RATIO).toFloat();
+        var rawHasEvents = props.get(:hasEvents);
+        var hasEvents =
+            rawHasEvents instanceof Lang.Boolean
+                ? rawHasEvents as Boolean
+                : true;
 
         var paths = createEventPaths(
             props[:riseAz] as Float,
             props[:setAz] as Float,
-            props[:hasEvents] as Boolean
+            hasEvents
         );
         SkyPlotSunEvents.render(
             dc,
             paths,
-            cx,
-            cy,
+            w / 2,
+            h / 2,
             radius,
             Graphics.FONT_MEDIUM
         );

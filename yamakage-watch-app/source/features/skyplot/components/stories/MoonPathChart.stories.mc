@@ -8,11 +8,14 @@ import Hal.DateTime;
 
 (:story)
 module MoonPathChartStories {
+    const RADIUS_RATIO = 0.36f;
+
     var _animStartMs as Number = 0;
 
     function getMeta() as Dictionary {
         return {
-            :title => "Features/SkyPlot/Components/MoonPathChart"
+            :title => "Features/SkyPlot/Components/MoonPathChart",
+            :beforeRender => new Method(MoonPathChartStories, :drawGridBackdrop)
         };
     }
 
@@ -27,22 +30,15 @@ module MoonPathChartStories {
                         :renderAnimated
                     ),
                     :animate => 80,
-                    :props => {
-                        :fraction => 1.0f,
-                        :phase => 0.5f,
-                        :activeIndex => 4,
-                        :empty => false
-                    }
+                    :capture => { :skip => true },
+                    :props => { :activeIndex => 4 }
                 },
                 {
                     :name => "Full Moon - Peak (Static)",
                     :render => new Method(MoonPathChartStories, :renderStatic),
                     :props => {
-                        :fraction => 1.0f,
-                        :phase => 0.5f,
                         :pulsePhase => 1.5708f,
-                        :activeIndex => 4,
-                        :empty => false
+                        :activeIndex => 4
                     }
                 },
                 {
@@ -52,20 +48,13 @@ module MoonPathChartStories {
                         :fraction => 0.25f,
                         :phase => 0.2f,
                         :pulsePhase => 0.8f,
-                        :activeIndex => 2,
-                        :empty => false
+                        :activeIndex => 2
                     }
                 },
                 {
                     :name => "Empty Paths (No Draw)",
                     :render => new Method(MoonPathChartStories, :renderStatic),
-                    :props => {
-                        :fraction => 1.0f,
-                        :phase => 0.5f,
-                        :pulsePhase => 0.0f,
-                        :activeIndex => 0,
-                        :empty => true
-                    }
+                    :props => { :empty => true }
                 }
             ] as Array<Dictionary>
         );
@@ -73,6 +62,15 @@ module MoonPathChartStories {
 
     function setupAnimated() as Void {
         _animStartMs = System.getTimer();
+    }
+
+    function drawGridBackdrop(dc as Graphics.Dc) as Void {
+        var w = dc.getWidth();
+        var h = dc.getHeight();
+        var minDim = w < h ? w : h;
+        var radius = (minDim * RADIUS_RATIO).toFloat();
+
+        SkyPlotGrid.render(dc, w / 2, h / 2, radius, Graphics.FONT_XTINY);
     }
 
     function renderAnimated(dc as Graphics.Dc, props as Dictionary) as Void {
@@ -85,7 +83,10 @@ module MoonPathChartStories {
     }
 
     function renderStatic(dc as Graphics.Dc, props as Dictionary) as Void {
-        drawChart(dc, props, props[:pulsePhase] as Float);
+        var rawPulse = props.get(:pulsePhase);
+        var pulsePhase =
+            rawPulse instanceof Lang.Float ? rawPulse as Float : 0.0f;
+        drawChart(dc, props, pulsePhase);
     }
 
     function drawChart(
@@ -95,25 +96,35 @@ module MoonPathChartStories {
     ) as Void {
         var w = dc.getWidth();
         var h = dc.getHeight();
-        var cx = w / 2;
-        var cy = h / 2;
         var minDim = w < h ? w : h;
-        var radius = (minDim * 0.36f).toFloat();
+        var radius = (minDim * RADIUS_RATIO).toFloat();
 
-        SkyPlotGrid.render(dc, cx, cy, radius, Graphics.FONT_XTINY);
+        var rawEmpty = props.get(:empty);
+        var isEmpty =
+            rawEmpty instanceof Lang.Boolean ? rawEmpty as Boolean : false;
+        var rawActiveIndex = props.get(:activeIndex);
+        var activeIndex =
+            rawActiveIndex instanceof Lang.Number
+                ? rawActiveIndex as Number
+                : 0;
+        var rawFraction = props.get(:fraction);
+        var fraction =
+            rawFraction instanceof Lang.Float ? rawFraction as Float : 1.0f;
+        var rawPhase = props.get(:phase);
+        var phase = rawPhase instanceof Lang.Float ? rawPhase as Float : 0.5f;
 
-        var paths = (props[:empty] as Boolean)
+        var paths = isEmpty
             ? ([] as Array<ApiSchema.PathPointTuple>) as ApiSchema.PathArray
-            : createMockPaths(props[:activeIndex] as Number);
+            : createMockPaths(activeIndex);
 
         MoonPathChart.render(
             dc,
             paths,
-            cx,
-            cy,
+            w / 2,
+            h / 2,
             radius,
-            props[:fraction] as Float,
-            props[:phase] as Float,
+            fraction,
+            phase,
             pulsePhase
         );
     }

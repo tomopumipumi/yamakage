@@ -1,5 +1,6 @@
 import Toybox.Graphics;
 import Toybox.Lang;
+import Features.Main.Components.MainBackground;
 import Features.Main.Components.MainGpsStatus;
 
 (:story)
@@ -17,7 +18,6 @@ module MainGpsStatusStories {
                     :name => "GPS Ready",
                     :render => new Method(MainGpsStatusStories, :renderStatus),
                     :props => {
-                        :yRatio => 0.5f,
                         :gpsText => "GPS: READY",
                         :gpsColor => Graphics.COLOR_GREEN
                     }
@@ -26,7 +26,6 @@ module MainGpsStatusStories {
                     :name => "GPS Searching",
                     :render => new Method(MainGpsStatusStories, :renderStatus),
                     :props => {
-                        :yRatio => 0.5f,
                         :gpsText => "GPS: SEARCHING...",
                         :gpsColor => Graphics.COLOR_YELLOW
                     }
@@ -35,13 +34,16 @@ module MainGpsStatusStories {
                     :name => "No Signal",
                     :render => new Method(MainGpsStatusStories, :renderStatus),
                     :props => {
-                        :yRatio => 0.5f,
                         :gpsText => "GPS: NO SIGNAL",
                         :gpsColor => Graphics.COLOR_RED
                     }
                 },
                 {
                     :name => "Bottom Long Text Check",
+                    :beforeRender => new Method(
+                        MainGpsStatusStories,
+                        :drawMainBackdrop
+                    ),
                     :render => new Method(MainGpsStatusStories, :renderStatus),
                     :props => {
                         :yRatio => 0.86f,
@@ -53,12 +55,23 @@ module MainGpsStatusStories {
         );
     }
 
+    function drawMainBackdrop(dc as Graphics.Dc) as Void {
+        MainBackground.render(dc, dc.getWidth(), dc.getHeight());
+    }
+
     function renderStatus(dc as Graphics.Dc, props as Dictionary) as Void {
         var cx = dc.getWidth() / 2;
-        var y = (dc.getHeight() * (props[:yRatio] as Float)).toNumber();
-        var gpsText = props[:gpsText] as String;
-        var gpsColor = props[:gpsColor] as Graphics.ColorType;
+        var rawYRatio = props.get(:yRatio);
+        var yRatio =
+            rawYRatio instanceof Lang.Float ? rawYRatio as Float : 0.5f;
+        var y = (dc.getHeight() * yRatio).toNumber();
 
-        MainGpsStatus.render(dc, cx, y, gpsText, gpsColor);
+        MainGpsStatus.render(
+            dc,
+            cx,
+            y,
+            props[:gpsText] as String,
+            props[:gpsColor] as Graphics.ColorType
+        );
     }
 }

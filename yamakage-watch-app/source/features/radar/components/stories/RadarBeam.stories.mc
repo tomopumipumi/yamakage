@@ -10,11 +10,16 @@ import Features.Radar.RadarLogic;
 
 (:story)
 module RadarBeamStories {
+    const RADIUS_RATIO = 0.36f;
+    const STEP_DEG = 10;
+    const SWEEP_DEG_PER_SEC = 45.0f;
+
     var _animStartMs as Number = 0;
 
     function getMeta() as Dictionary {
         return {
-            :title => "Features/Radar/Components/RadarBeam"
+            :title => "Features/Radar/Components/RadarBeam",
+            :beforeRender => new Method(RadarBeamStories, :drawGridBackdrop)
         };
     }
 
@@ -26,34 +31,22 @@ module RadarBeamStories {
                     :setup => new Method(RadarBeamStories, :setupAnimated),
                     :render => new Method(RadarBeamStories, :renderAnimated),
                     :animate => 80,
-                    :props => {
-                        :degPerSec => 45.0f,
-                        :withProfiles => true
-                    }
+                    :capture => { :skip => true }
                 },
                 {
                     :name => "Heading Northeast (45°)",
                     :render => new Method(RadarBeamStories, :renderStatic),
-                    :props => {
-                        :heading => 45.0f,
-                        :withProfiles => true
-                    }
+                    :props => { :heading => 45.0f }
                 },
                 {
                     :name => "Heading South (180°)",
                     :render => new Method(RadarBeamStories, :renderStatic),
-                    :props => {
-                        :heading => 180.0f,
-                        :withProfiles => true
-                    }
+                    :props => { :heading => 180.0f }
                 },
                 {
                     :name => "Heading West (270°)",
                     :render => new Method(RadarBeamStories, :renderStatic),
-                    :props => {
-                        :heading => 270.0f,
-                        :withProfiles => true
-                    }
+                    :props => { :heading => 270.0f }
                 },
                 {
                     :name => "No Profile Distance Label",
@@ -71,20 +64,34 @@ module RadarBeamStories {
         _animStartMs = System.getTimer();
     }
 
-    function renderAnimated(dc as Graphics.Dc, props as Dictionary) as Void {
-        var degPerSec = props[:degPerSec] as Float;
+    function drawGridBackdrop(dc as Graphics.Dc) as Void {
+        var w = dc.getWidth();
+        var h = dc.getHeight();
+        var minDim = w < h ? w : h;
+        var radius = (minDim * RADIUS_RATIO).toFloat();
+
+        RadarGrid.render(dc, w / 2, h / 2, radius, Graphics.FONT_XTINY);
+    }
+
+    function renderAnimated(dc as Graphics.Dc) as Void {
         var elapsed = System.getTimer() - _animStartMs;
         if (elapsed < 0) {
             elapsed = 0;
         }
-        var rawDeg = (elapsed.toFloat() / 1000.0f) * degPerSec;
+        var rawDeg = (elapsed.toFloat() / 1000.0f) * SWEEP_DEG_PER_SEC;
         var heading = rawDeg - (rawDeg / 360.0f).toNumber().toFloat() * 360.0f;
 
-        drawBeam(dc, heading, props[:withProfiles] as Boolean);
+        drawBeam(dc, heading, true);
     }
 
     function renderStatic(dc as Graphics.Dc, props as Dictionary) as Void {
-        drawBeam(dc, props[:heading] as Float, props[:withProfiles] as Boolean);
+        var rawWithProfiles = props.get(:withProfiles);
+        var withProfiles =
+            rawWithProfiles instanceof Lang.Boolean
+                ? rawWithProfiles as Boolean
+                : true;
+
+        drawBeam(dc, props[:heading] as Float, withProfiles);
     }
 
     function drawBeam(
@@ -97,21 +104,18 @@ module RadarBeamStories {
         var cx = w / 2;
         var cy = h / 2;
         var minDim = w < h ? w : h;
-        var radius = (minDim * 0.36f).toFloat();
-        var stepDeg = 10;
-
-        RadarGrid.render(dc, cx, cy, radius, Graphics.FONT_XTINY);
+        var radius = (minDim * RADIUS_RATIO).toFloat();
 
         var profiles = withProfiles
-            ? createMockProfiles(stepDeg)
+            ? createMockProfiles(STEP_DEG)
             : ([] as Array<Array<Number or Float> >) as
               ApiSchema.AzimuthProfilesArray;
 
         if (withProfiles) {
-            RadarArea.render(dc, profiles, stepDeg, cx, cy, radius);
+            RadarArea.render(dc, profiles, STEP_DEG, cx, cy, radius);
         }
 
-        RadarBeam.render(dc, heading, profiles, stepDeg, cx, cy, radius);
+        RadarBeam.render(dc, heading, profiles, STEP_DEG, cx, cy, radius);
     }
 
     function createMockProfiles(

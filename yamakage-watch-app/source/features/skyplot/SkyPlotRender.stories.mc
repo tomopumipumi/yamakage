@@ -15,7 +15,10 @@ module SkyPlotRenderStories {
 
     function getMeta() as Dictionary {
         return {
-            :title => "Features/SkyPlot/SkyPlotRender"
+            :title => "Features/SkyPlot/SkyPlotRender",
+            :capture => {
+                :settleMs => 500
+            }
         };
     }
 
@@ -34,11 +37,8 @@ module SkyPlotRenderStories {
                         :teardownAnimated
                     ),
                     :animate => 80,
-                    :props => {
-                        :hasData => true,
-                        :mode => TargetMode.SUN,
-                        :heading => 135.0f
-                    }
+                    :capture => { :skip => true },
+                    :props => { :heading => 135.0f }
                 },
                 {
                     :name => "Moon - Animated Pulse (Heading 220°)",
@@ -52,8 +52,8 @@ module SkyPlotRenderStories {
                         :teardownAnimated
                     ),
                     :animate => 80,
+                    :capture => { :skip => true },
                     :props => {
-                        :hasData => true,
                         :mode => TargetMode.MOON,
                         :heading => 220.0f,
                         :fraction => 0.85f,
@@ -64,8 +64,6 @@ module SkyPlotRenderStories {
                     :name => "Sun - Static (Heading 180°)",
                     :render => new Method(SkyPlotRenderStories, :renderStatic),
                     :props => {
-                        :hasData => true,
-                        :mode => TargetMode.SUN,
                         :heading => 180.0f,
                         :pulsePhase => 1.5708f
                     }
@@ -74,9 +72,7 @@ module SkyPlotRenderStories {
                     :name => "Moon - Full Moon (No Heading)",
                     :render => new Method(SkyPlotRenderStories, :renderStatic),
                     :props => {
-                        :hasData => true,
                         :mode => TargetMode.MOON,
-                        :heading => null,
                         :fraction => 1.0f,
                         :phase => 0.5f,
                         :pulsePhase => 1.5708f
@@ -85,11 +81,8 @@ module SkyPlotRenderStories {
                 {
                     :name => "No Data (Background Only)",
                     :render => new Method(SkyPlotRenderStories, :renderStatic),
-                    :props => {
-                        :hasData => false,
-                        :mode => TargetMode.SUN,
-                        :pulsePhase => 0.0f
-                    }
+                    :capture => { :settleMs => 250 },
+                    :props => { :hasData => false }
                 }
             ] as Array<Dictionary>
         );
@@ -135,10 +128,13 @@ module SkyPlotRenderStories {
     function renderStatic(dc as Graphics.Dc, props as Dictionary) as Void {
         var w = dc.getWidth();
         var h = dc.getHeight();
+        var rawPulse = props.get(:pulsePhase);
+        var pulsePhase =
+            rawPulse instanceof Lang.Float ? rawPulse as Float : 0.0f;
         var renderProps = buildSkyPlotProps(
             dc,
             props,
-            props[:pulsePhase] as Float,
+            pulsePhase,
             createMockCloudBuffer(w, h),
             createMockStarBuffer(w, h)
         );
@@ -157,8 +153,12 @@ module SkyPlotRenderStories {
         var cx = w / 2;
         var cy = h / 2;
         var minDim = w < h ? w : h;
-        var mode = props[:mode] as Number;
-        var hasData = props[:hasData] as Boolean;
+        var rawMode = props.get(:mode);
+        var mode =
+            rawMode instanceof Lang.Number ? rawMode as Number : TargetMode.SUN;
+        var rawHasData = props.get(:hasData);
+        var hasData =
+            rawHasData instanceof Lang.Boolean ? rawHasData as Boolean : true;
 
         var indices =
             [
@@ -201,7 +201,6 @@ module SkyPlotRenderStories {
 
         if (hasData) {
             var stepDeg = 10;
-            // iconFont は実プロジェクトのカスタムフォント (WatchUi.loadResource(Rez.Fonts.xxx)) に差し替えてください
             arr[SkyPlotProps.RADIUS] = (minDim * 0.36f).toFloat();
             arr[SkyPlotProps.N_FONT] = Graphics.FONT_XTINY;
             arr[SkyPlotProps.ICON_FONT] = Graphics.FONT_MEDIUM;
@@ -209,7 +208,7 @@ module SkyPlotRenderStories {
             arr[SkyPlotProps.PROFILES] = createMockProfiles(stepDeg);
             arr[SkyPlotProps.PATHS] = createMockPaths();
             arr[SkyPlotProps.PULSE_PHASE] = pulsePhase;
-            arr[SkyPlotProps.HEADING] = props[:heading] as Float?;
+            arr[SkyPlotProps.HEADING] = props.get(:heading) as Float?;
 
             if (mode == TargetMode.MOON) {
                 arr[SkyPlotProps.FRACTION] = props[:fraction] as Float;

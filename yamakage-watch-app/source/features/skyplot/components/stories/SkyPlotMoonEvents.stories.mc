@@ -6,9 +6,15 @@ import Features.SkyPlot.Components.SkyPlotMoonEvents;
 
 (:story)
 module SkyPlotMoonEventsStories {
+    const RADIUS_RATIO = 0.36f;
+
     function getMeta() as Dictionary {
         return {
-            :title => "Features/SkyPlot/Components/SkyPlotMoonEvents"
+            :title => "Features/SkyPlot/Components/SkyPlotMoonEvents",
+            :beforeRender => new Method(
+                SkyPlotMoonEventsStories,
+                :drawGridBackdrop
+            )
         };
     }
 
@@ -23,8 +29,7 @@ module SkyPlotMoonEventsStories {
                     ),
                     :props => {
                         :riseAz => 95.0f,
-                        :setAz => 265.0f,
-                        :hasEvents => true
+                        :setAz => 265.0f
                     }
                 },
                 {
@@ -35,8 +40,7 @@ module SkyPlotMoonEventsStories {
                     ),
                     :props => {
                         :riseAz => 140.0f,
-                        :setAz => 220.0f,
-                        :hasEvents => true
+                        :setAz => 220.0f
                     }
                 },
                 {
@@ -55,26 +59,36 @@ module SkyPlotMoonEventsStories {
         );
     }
 
+    function drawGridBackdrop(dc as Graphics.Dc) as Void {
+        var w = dc.getWidth();
+        var h = dc.getHeight();
+        var minDim = w < h ? w : h;
+        var radius = (minDim * RADIUS_RATIO).toFloat();
+
+        SkyPlotGrid.render(dc, w / 2, h / 2, radius, Graphics.FONT_XTINY);
+    }
+
     function renderEvents(dc as Graphics.Dc, props as Dictionary) as Void {
         var w = dc.getWidth();
         var h = dc.getHeight();
-        var cx = w / 2;
-        var cy = h / 2;
         var minDim = w < h ? w : h;
-        var radius = (minDim * 0.36f).toFloat();
-
-        SkyPlotGrid.render(dc, cx, cy, radius, Graphics.FONT_XTINY);
+        var radius = (minDim * RADIUS_RATIO).toFloat();
+        var rawHasEvents = props.get(:hasEvents);
+        var hasEvents =
+            rawHasEvents instanceof Lang.Boolean
+                ? rawHasEvents as Boolean
+                : true;
 
         var paths = createEventPaths(
             props[:riseAz] as Float,
             props[:setAz] as Float,
-            props[:hasEvents] as Boolean
+            hasEvents
         );
         SkyPlotMoonEvents.render(
             dc,
             paths,
-            cx,
-            cy,
+            w / 2,
+            h / 2,
             radius,
             Graphics.FONT_MEDIUM
         );
