@@ -13,7 +13,16 @@
         "devices": [
             "edge1030",
             "fenix947mm",
-            "fr265"
+            "fr265",
+            "approachs7247mm",
+            "descentmk351mm",
+            "fr255",
+            "gpsmaph1",
+            "legacyherocaptainmarvel",
+            "vivoactive4",
+            "fr970",
+            "vivoactive6",
+            "enduro4"
         ],
         "settleMs": 250,
         "delayMs": 900
