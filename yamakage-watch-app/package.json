@@ -35,7 +35,7 @@
         "cross-env": "^10.1.0",
         "dotenv-cli": "^11.0.0",
         "iconv-lite": "^0.7.3",
-        "monkey-story": "^0.2.1",
+        "monkey-story": "^0.2.2",
         "prettier": "^3.9.5"
     }
 }
