@@ -10,4 +10,4 @@ allowBuilds:
   sharp: true
 
 minimumReleaseAgeExclude:
-  - monkey-story@0.1.0 || 0.2.0
+  - monkey-story@0.1.0 || 0.2.0 || 0.2.1

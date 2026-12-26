@@ -90,8 +90,8 @@ importers:
         specifier: ^0.7.3
         version: 0.7.3
       monkey-story:
-        specifier: ^0.2.0
-        version: 0.2.0
+        specifier: ^0.2.1
+        version: 0.2.1
       prettier:
         specifier: ^3.9.5
         version: 3.9.6
@@ -1611,8 +1611,8 @@ packages:
   minimist@1.2.8:
     resolution: {integrity: sha512-2yyAR8qBkN3YuheJanUpWC5U3bb5osDywNB8RzDVlDwDHbocAJveqqj1u8+SVD7jkWT4yvsHCpWqqWqAxb0zCA==}
 
-  monkey-story@0.2.0:
-    resolution: {integrity: sha512-+o7ffvODgtX4BiqhNuXiyJ2MvR7C0/VmsDCJtyWA/SMTemUAh11DUewEwKYuJ2DlkE5ZTtWkO61YvXCp0KyPMw==}
+  monkey-story@0.2.1:
+    resolution: {integrity: sha512-D3mR3eCAuDTrkJFdjPfFyuaJXl+oiy2bkatjiBtmEqgAt8l5uCJGRvCkBDXte5BByOFPkqwfk0g9FesRs4pBkA==}
     engines: {node: '>=20'}
     hasBin: true
 
@@ -3083,7 +3083,7 @@ snapshots:
 
   minimist@1.2.8: {}
 
-  monkey-story@0.2.0:
+  monkey-story@0.2.1:
     dependencies:
       chokidar: 6.0.1
       tinyglobby: 0.2.17
